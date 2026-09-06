@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import streamlit as st
 
-from trade_engine import (Costs, Position, SCENARIOS, affordable_shares, dec,
+from trade_core import (Costs, Position, SCENARIOS, affordable_shares, dec,
                           plan_ladder, position_size, simulate, target_average)
 
 
@@ -91,7 +91,7 @@ def _ladder_lab(shares, average, cash, price, costs, currency):
                            "하락 시 청산 총자산": stressed["청산가정 총자산"],
                            "시작 평가액 대비 손익": stressed["청산가정 총자산"] - float(p.initial_equity),
                            "하락 시 단순보유 대비": stressed["청산가정 총자산"] - hold_stress})
-        st.dataframe(pd.DataFrame(states), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(states), hide_index=True, width="stretch")
         st.caption(f"각 행은 그 단계까지만 매수가 체결된 상태입니다. 이후 점검 가격 {stress:,.2f} {currency}에서 잔여주식을 모두 매도하는 비용을 반영합니다. 가격 도달·전량 체결을 가정하며, 분할매수가 손실을 줄인다고 보장하지 않습니다.")
         stress_rows = []
         for move in (-40, -30, -20, -10, 0, 10, 20):
@@ -164,7 +164,7 @@ def render_trade_lab():
         saved = _saved("tl_calc_result", signature)
         if saved is not None:
             rows, last = saved
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
             hold = initial.snapshot(mark)
             c = st.columns(3)
             c[0].metric("단순보유 대비 총자산 차이", f'{last["총자산"] - hold["총자산"]:,.2f} {currency}')
@@ -214,7 +214,7 @@ def render_trade_lab():
         saved = _saved("tl_sim_result", signature)
         if saved is not None:
             summary, details = saved
-            st.dataframe(pd.DataFrame(summary), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(summary), hide_index=True, width="stretch")
             _download("비교 결과 CSV 저장", summary, "trade_lab_scenarios.csv", "tl_sim_csv")
             all_journal = [{"시나리오": name, "전략": strategy, "통화": currency, **row}
                            for name, strategy, _, journal in details for row in journal]
@@ -226,8 +226,8 @@ def render_trade_lab():
                 with st.expander(f"{name} · {strategy} · 경로와 매매 내역"):
                     history = pd.DataFrame(records).set_index("단계")
                     st.line_chart(history[["청산가정 총자산", "단순보유 청산가정 총자산"]])
-                    st.dataframe(history, use_container_width=True)
-                    st.dataframe(pd.DataFrame(journal), hide_index=True, use_container_width=True) if journal else st.caption("조건을 충족한 주문이 없습니다.")
+                    st.dataframe(history, width="stretch")
+                    st.dataframe(pd.DataFrame(journal), hide_index=True, width="stretch") if journal else st.caption("조건을 충족한 주문이 없습니다.")
             st.caption("기간수익률의 분모는 시작 시가평가 총자산입니다. 청산가정 값은 남은 주식의 매도비용까지 차감합니다. 누적 매매비용은 실제 처리된 주문의 수수료·거래세·체결오차 합계이며, 초기 보유분의 과거 비용과 미래 청산비용은 별도입니다. 최대낙폭은 각 관측점의 자산을 기준으로 계산하며 관측점 사이의 하락은 포함하지 않습니다.")
     with target:
         st.subheader("목표 평단과 필요한 자금")
@@ -267,7 +267,7 @@ def render_trade_lab():
                 "새 평단": snap["평균단가"], "평가손익": snap["평가손익"],
                 "종목 평가금액": snap["보유수량"] * price,
                 "본전가": be, "본전 필요 변동률(%)": (be / price - 1) * 100 if be is not None else None})
-        st.dataframe(pd.DataFrame(recovery), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(recovery), hide_index=True, width="stretch")
         st.caption("평단이 낮아져도 투자금과 하락 노출은 커질 수 있습니다. 본전 도달 날짜는 예측하지 않으며 필요한 가격 변동만 계산합니다.")
     with risk_tab:
         _risk_lab(price, cash, initial, costs, currency)

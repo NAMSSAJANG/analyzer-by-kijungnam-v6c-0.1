@@ -56,7 +56,7 @@ def _install_krx_hotfix() -> None:
     def _builtin_fallback():
         # Reuse the KOSPI fallback already included in this project.
         try:
-            from top10_ranking import FALLBACK_KOSPI
+            from scanner_engine import FALLBACK_KOSPI
 
             return pd.DataFrame(
                 [
@@ -69,7 +69,7 @@ def _install_krx_hotfix() -> None:
                 ]
             )
         except Exception:
-            # Minimal emergency list if top10_ranking cannot be imported.
+            # Minimal emergency list if scanner_engine cannot be imported.
             return pd.DataFrame(
                 [
                     ("005930", "삼성전자", "KOSPI"),

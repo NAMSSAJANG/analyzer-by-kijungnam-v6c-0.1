@@ -312,7 +312,7 @@ def render_options(symbol: str, spot: float, money, support=None, resistance=Non
     for name,value in entry.factors.items():
         icon="🟢" if value>=65 else "🟡" if value>=45 else "🔴"
         entry_rows.append({"요소":name,"점수":value,"상태":icon,"해석":entry.details[name]})
-    st.dataframe(pd.DataFrame(entry_rows),hide_index=True,use_container_width=True,
+    st.dataframe(pd.DataFrame(entry_rows),hide_index=True,width="stretch",
                  column_config={"점수":st.column_config.ProgressColumn("점수",min_value=0,max_value=100,format="%.1f")})
     st.info(f"**AI 판단** · {entry.interpretation} Option Entry는 옵션시장 방향이 아니라 현재 체인의 진입 준비도를 나타내며 기존 종합점수에는 반영되지 않습니다.")
     st.info(summary.interpretation)
@@ -321,7 +321,7 @@ def render_options(symbol: str, spot: float, money, support=None, resistance=Non
         st.subheader("Call / Put Activity")
         table = pd.DataFrame({"구분": ["Call", "Put"], "Volume": [summary.call_volume, summary.put_volume],
                               "Open Interest": [summary.call_oi, summary.put_oi], "평균 IV": [_fmt_iv(summary.call_iv), _fmt_iv(summary.put_iv)]})
-        st.dataframe(table, hide_index=True, use_container_width=True)
+        st.dataframe(table, hide_index=True, width="stretch")
     with c2:
         st.subheader("Expected Move")
         st.metric(f"{expiry} 만기 예상 변동폭", f"± {money(summary.expected_move)}")
@@ -346,10 +346,10 @@ def render_options(symbol: str, spot: float, money, support=None, resistance=Non
         label, detail = price_confluence(summary, support, resistance, spot)
         st.subheader("Technical × Options")
         st.info(f"**{label}** · {detail} Technical {money(support) if support else '—'} / {money(resistance) if resistance else '—'} · Options {money(summary.put_wall) if summary.put_wall else '—'} / {money(summary.call_wall) if summary.call_wall else '—'}")
-    st.plotly_chart(_oi_chart(calls, puts, spot), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(_oi_chart(calls, puts, spot), width="stretch", config={"displayModeBar": False})
     with st.expander("Option Chain 원본 데이터"):
         left, right = st.columns(2)
         show = ["contractSymbol", "strike", "lastPrice", "bid", "ask", "volume", "openInterest", "impliedVolatility"]
-        left.markdown("**CALL**"); left.dataframe(calls[[x for x in show if x in calls]], hide_index=True, use_container_width=True)
-        right.markdown("**PUT**"); right.dataframe(puts[[x for x in show if x in puts]], hide_index=True, use_container_width=True)
+        left.markdown("**CALL**"); left.dataframe(calls[[x for x in show if x in calls]], hide_index=True, width="stretch")
+        right.markdown("**PUT**"); right.dataframe(puts[[x for x in show if x in puts]], hide_index=True, width="stretch")
 

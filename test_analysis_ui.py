@@ -30,6 +30,9 @@ import app
 from smoke_test import make_momentum
 from core_models import MarketRegimeSnapshot
 frame, bench = make_momentum()
+import streamlit as st
+if st.checkbox("가격 갱신 테스트", key="test_refresh"):
+    frame.loc[frame.index[-1], "Close"] *= 1.001
 market = MarketRegimeSnapshot("US", 72, "Risk-On", {}, {}, 1.0, "")
 tech = app.build_technical_snapshot(frame, bench)
 risk = app.build_risk_snapshot(tech, market, 30)
@@ -43,4 +46,11 @@ next(b for b in cal.button if "과거 진입 검증 실행" in b.label).click().
 verify(cal)
 assert any("95% 참고구간 하한(%)" in d.value.columns for d in cal.dataframe)
 assert any("평균 시장 초과수익(%p)" in d.value.columns for d in cal.dataframe)
+cal.button(key="ex_run").click().run()
+verify(cal)
+assert any("체결 사례" in d.value.columns for d in cal.dataframe)
+cal.checkbox(key="test_refresh").check().run()
+verify(cal)
+assert not any("95% 참고구간 하한(%)" in d.value.columns for d in cal.dataframe)
+assert any("과거 진입 검증 실행" in i.value for i in cal.info)
 print("Analysis sizing and calibration UI checks passed")

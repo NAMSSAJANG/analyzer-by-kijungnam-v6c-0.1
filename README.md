@@ -1,4 +1,4 @@
-# Stock Analyzer v6_A_0.2
+# Stock Analyzer v6_A_0.3
 
 Multi-Lens Stock Setup & Decision System.
 
@@ -20,12 +20,15 @@ A Streamlit-based stock analysis tool for evaluating company quality, trend, mom
 - Historical validation: Wilson reference intervals, matched-date benchmark
   excess returns, and worst observed outcomes
 
-업데이트 내용과 다음 보강 우선순위는 [개선사항_v6_A_0.2.md](개선사항_v6_A_0.2.md)를 확인하세요.
+먼저 [업로드 안내](업로드_안내.md)를 확인하세요. 수정 내역·클로드 평가 대조·검증 범위는 [개선사항_v6_A_0.3.md](개선사항_v6_A_0.3.md)에 정리했습니다.
+
+새 기능: 과거 진입 검증 화면에서 다음 날 시가·손절·목표·매매비용을 반영한 별도 체결 검증과 CSV를 제공합니다.
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
+python verify_release.py
 streamlit run app.py
 ```
 
@@ -37,10 +40,11 @@ Trade Lab은 종목 검색이나 인터넷 시세 조회 없이 사용할 수 �
 ## Offline checks
 
 ```bash
-python -m unittest test_trade_engine test_calculations_v602
+python -m unittest test_trade_engine test_calculations_v602 test_execution_engine
 python smoke_test.py
 python test_trade_ui.py
 python test_analysis_ui.py
+python test_execution_ui.py
 ```
 
 Trade Lab 계산 결과는 같은 브라우저 세션 안에서 유지됩니다. 계산 조건을 바꾸면

@@ -67,7 +67,7 @@ def load_krx_listing(
             return pd.concat(frames, ignore_index=True).drop_duplicates(["Code", "Market"])
 
     if fallback is None:
-        from top10_ranking import FALLBACK_KOSPI
+        from scanner_engine import FALLBACK_KOSPI
 
         fallback = FALLBACK_KOSPI
     return _fallback_frame(fallback)

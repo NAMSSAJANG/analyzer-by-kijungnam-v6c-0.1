@@ -29,9 +29,16 @@ from scoring_utils import percentile_score
 from setup_engine import build_setups
 from sr_engine import build_zones
 from technical_engine import build_technical_snapshot
-from trade_engine import Costs, dec, position_size
-
-st.set_page_config(page_title="Stock Analyzer v6_A_0.2", page_icon="📈", layout="wide")
+st.set_page_config(page_title="Stock Analyzer v6_A_0.3", page_icon="📈", layout="wide")
+try:
+    from trade_core import Costs, dec, position_size
+    from execution_lab import render_execution_lab
+except ImportError:
+    import logging
+    logging.exception("Trade module import failed")
+    st.error("매매 계산 파일을 불러오지 못했습니다. v6_A_0.3 ZIP의 전체 파일을 app.py와 같은 위치에 업로드한 뒤 Manage app → Reboot app을 실행해 주세요.")
+    st.stop()
+from calibration_cache import calibration_key
 
 DB_FILE = Path(os.getenv("ANALYZER_DB_FILE", ".data/stock_analyzer_v6.sqlite"))
 HISTORY = SQLiteHistoryStore(DB_FILE)
@@ -882,7 +889,7 @@ def trajectory_chart(frame: pd.DataFrame, columns: list[str], key: str, title: s
             range=[-0.25, max(len(x) - .75, .25)],
         ),
     )
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key=key)
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=key)
     st.caption("최근 실제 거래일 기준 참고 차트 · 현재 기업 품질과 시장 국면을 고정하고 각 거래일의 가격·거래량·기술 구조를 재계산합니다. 상단 요약은 최근 5개 거래일의 첫 값과 현재 값 차이입니다.")
 
 def build_briefings(a: dict) -> dict[str, str]:
@@ -1121,7 +1128,7 @@ def render_entry_engine(a: dict):
             factor_map = PULLBACK_FACTOR_KO if setup.name == "Pullback" else MOMENTUM_FACTOR_KO
             rows = [{"요소": factor_map.get(k, k), "점수": round(v,1), "해석": (f"{market_label_ko(a['market'].label)} {a['market'].score:.1f}" if k=="Market" else setup.details[k])} for k,v in setup.factors.items()]
             st.dataframe(
-                pd.DataFrame(rows), hide_index=True, use_container_width=True, height=300,
+                pd.DataFrame(rows), hide_index=True, width="stretch", height=300,
                 column_config={"점수": st.column_config.ProgressColumn("점수", min_value=0, max_value=100, format="%.1f")},
                 key=f"entry_{setup.name}_{a['now']}",
             )
@@ -1178,7 +1185,7 @@ def render_company_summary(a: dict):
         rel = pd.DataFrame([{"지표": k, "업종 상대점수": v} for k,v in company.relative.items() if v is not None])
         if not rel.empty:
             with st.expander("업종 상대평가 상세"):
-                st.dataframe(rel, hide_index=True, use_container_width=True,
+                st.dataframe(rel, hide_index=True, width="stretch",
                              column_config={"업종 상대점수": st.column_config.ProgressColumn("업종 상대점수", min_value=0,max_value=100,format="%.1f")})
                 st.caption("자동 동종업종 후보: " + (", ".join(a["peer_symbols"]) if a["peer_symbols"] else "후보가 충분하지 않습니다."))
 
@@ -1226,7 +1233,7 @@ def render_consensus(a: dict):
         unsafe_allow_html=True,
     )
     with st.expander("Consensus 계산에 사용된 원래 Lens 상태 보기"):
-        st.dataframe(pd.DataFrame([{"Lens":k,"판단":v} for k,v in cons.lenses.items()]), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame([{"Lens":k,"판단":v} for k,v in cons.lenses.items()]), hide_index=True, width="stretch")
         st.caption("Signal Agreement는 렌즈 방향의 일치도, Data Confidence는 원자료 충실도입니다. 둘 다 미래 수익률이나 상승 확률을 뜻하지 않습니다.")
 
 
@@ -1273,7 +1280,7 @@ def render_sr_and_chart(a: dict):
     for z in zones.supports[:3]: fig.add_hrect(y0=z.low,y1=z.high,fillcolor="rgba(56,189,248,.08)",line_width=0)
     for z in zones.resistances[:3]: fig.add_hrect(y0=z.low,y1=z.high,fillcolor="rgba(251,113,133,.08)",line_width=0)
     fig.update_layout(height=550,xaxis_rangeslider_visible=False,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="#0a1728",font=dict(color="#cbd5e1"),xaxis=dict(gridcolor="#20344d"),yaxis=dict(gridcolor="#20344d"))
-    st.plotly_chart(fig,use_container_width=True)
+    st.plotly_chart(fig,width="stretch")
 
 
 
@@ -1425,7 +1432,7 @@ def cached_calibration_view(symbol: str, a: dict) -> dict:
     result = None; used_threshold = None
     for threshold in thresholds:
         for prefix in (f"calibration_result_{CALIBRATION_LOGIC_VERSION}",):
-            key = f"{prefix}_{symbol}_{threshold}"
+            key = calibration_key(symbol, threshold, a["frame"], a.get("benchmark"))
             if key in st.session_state:
                 result = st.session_state[key]; used_threshold = threshold; break
         if result is not None:
@@ -1593,7 +1600,7 @@ def render_analysis(a: dict, symbol: str):
     m1,m2=st.columns([1,2])
     with m1: score_card(f"{market_region_ko(market.market)} 시장 국면 (Market Regime)",market.score,f"{market_label_ko(market.label)} · 데이터 품질 {market.data_quality*100:.0f}%")
     with m2:
-        st.dataframe(market_components_frame(market),hide_index=True,use_container_width=True,height=190,column_config={"점수":st.column_config.ProgressColumn("점수", min_value=0, max_value=100, format="%.1f")})
+        st.dataframe(market_components_frame(market),hide_index=True,width="stretch",height=190,column_config={"점수":st.column_config.ProgressColumn("점수", min_value=0, max_value=100, format="%.1f")})
     st.caption(f"{market_region_ko(market.market)} 시장은 현재 **{market_label_ko(market.label)}** 상태로 해석합니다. 지수·업종·변동성·신용·환율 등 구성요소를 함께 확인하세요.")
 
     render_scenarios(a)
@@ -1623,7 +1630,7 @@ def render_quant_chart(a: dict):
     fig.add_trace(go.Scatter(x=idx,y=chart["obv"].reindex(idx),line=dict(color="#f59e0b",width=1.5),name="OBV"),row=2,col=1,secondary_y=True)
     fig.update_layout(height=590,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="#0a1728",font=dict(color="#cbd5e1"),legend=dict(orientation="h"),margin=dict(l=30,r=25,t=55,b=25))
     fig.update_xaxes(gridcolor="#20344d"); fig.update_yaxes(gridcolor="#20344d")
-    st.plotly_chart(fig,use_container_width=True)
+    st.plotly_chart(fig,width="stretch")
 
 
 def render_can_slim(a: dict):
@@ -1661,7 +1668,7 @@ def render_can_slim(a: dict):
             ),
             showlegend=False, margin=dict(l=40, r=40, t=30, b=30), height=360, paper_bgcolor="rgba(0,0,0,0)",
         )
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key=f"can_slim_radar_{a['symbol']}")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=f"can_slim_radar_{a['symbol']}")
         st.caption("점선(50점)보다 바깥으로 나온 항목이 우호적인 방향입니다. 한 꼭짓점만 튀어나온 모양(예: N만 높고 나머지는 중립)인지, 여러 항목이 고르게 바깥쪽인지를 함께 보면 '모멘텀 단독'인지 '펀더멘털을 동반한 강세'인지 구분하는 데 참고가 됩니다.")
         missing = [k for k, v in can.items() if v is None]
         if missing:
@@ -1714,7 +1721,7 @@ def render_peer_comparison(a: dict, symbol: str):
     if pf.empty:
         st.info("비교 가능한 경쟁사 데이터가 없습니다.")
     else:
-        st.dataframe(pf.style.format({"시가총액":"{:,.1f}B","PER":"{:.1f}","PBR":"{:.2f}","ROE":"{:.1f}%","영업이익률":"{:.1f}%","12M":"{:+.1f}%"},na_rep="—"),hide_index=True,use_container_width=True)
+        st.dataframe(pf.style.format({"시가총액":"{:,.1f}B","PER":"{:.1f}","PBR":"{:.2f}","ROE":"{:.1f}%","영업이익률":"{:.1f}%","12M":"{:+.1f}%"},na_rep="—"),hide_index=True,width="stretch")
     st.caption("자동 후보군은 참고용이며 직접 티커를 수정할 수 있습니다. 사업구조가 다른 기업이 섞일 수 있으므로 단순 수치 비교보다 업종·성장단계 차이를 함께 확인하세요.")
 
 
@@ -1852,7 +1859,7 @@ def pulse_card(name: str, ticker: str, key: str):
         fig=go.Figure(go.Scatter(x=x,y=y,mode="lines",line=dict(width=2.2,color=color),fill="tozeroy"))
         fig.add_hline(y=0,line_width=1,line_color="#64748b")
         fig.update_layout(height=74,margin=dict(l=2,r=2,t=2,b=0),showlegend=False,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",xaxis_visible=False,yaxis_visible=False)
-        st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False},key=key)
+        st.plotly_chart(fig,width="stretch",config={"displayModeBar":False},key=key)
     except Exception:
         st.markdown(f"<div class='pulse-shell'><b>{name}</b><div class='v6-sub'>데이터 없음 · {PULSE_GUIDE.get(name,'')}</div></div>",unsafe_allow_html=True)
 
@@ -1968,7 +1975,7 @@ def render_treemap(names: list[str], tickers: list[str], key: str, height: int =
             textinfo="label", textfont=dict(size=13, color="#f8fafc"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=height, paper_bgcolor="rgba(0,0,0,0)")
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key=key)
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=key)
         st.markdown(HEATMAP_LEGEND, unsafe_allow_html=True)
     except Exception:
         st.info("히트맵 데이터를 일시적으로 불러오지 못했습니다.")
@@ -2010,7 +2017,7 @@ def render_grouped_treemap(groups: dict[str, list[str]], key: str, height: int =
             pathbar=dict(visible=False), tiling=dict(packing="squarify"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=height, paper_bgcolor="rgba(0,0,0,0)")
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key=key)
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=key)
         st.markdown(HEATMAP_LEGEND, unsafe_allow_html=True)
     except Exception:
         st.info("히트맵 데이터를 일시적으로 불러오지 못했습니다.")
@@ -2117,7 +2124,7 @@ def render_nasdaq100_marketcap_map():
             textinfo="label", textfont=dict(size=11, color="#f8fafc"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=560, paper_bgcolor="rgba(0,0,0,0)")
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key="nasdaq100_marketcap_map")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="nasdaq100_marketcap_map")
         st.markdown(HEATMAP_LEGEND, unsafe_allow_html=True)
         st.caption(f"{len(df)}개 종목 표시됨{size_note} · 나스닥 공개 API 기준으로 실시간과 다소 지연이 있을 수 있습니다.")
     except Exception:
@@ -2185,7 +2192,7 @@ def render_nasdaq100_sector_map():
             pathbar=dict(visible=False), tiling=dict(packing="squarify"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=560, paper_bgcolor="rgba(0,0,0,0)")
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key="nasdaq100_sector_map")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="nasdaq100_sector_map")
         st.markdown(HEATMAP_LEGEND, unsafe_allow_html=True)
         st.caption(f"{len(df)}개 종목 · {df['Sector'].nunique()}개 섹터로 묶었습니다 · 섹터 평균은 시가총액 가중 등락률입니다 · yfinance 섹터 분류 기준입니다.")
     except Exception:
@@ -2217,7 +2224,7 @@ def render_fear_greed(market) -> None:
         },
     ))
     fig.update_layout(height=230, margin=dict(l=24, r=24, t=25, b=10), paper_bgcolor="rgba(0,0,0,0)", font={"color": "#e2e8f0"})
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key="fear_greed_gauge")
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="fear_greed_gauge")
     st.markdown(f"<div style='text-align:center;font-weight:900;font-size:1.05rem;color:{color};margin-top:-10px'>{label}</div>", unsafe_allow_html=True)
     st.caption("CNN Fear & Greed Index와 동일한 지표는 아니며, V6 Market Regime 점수(추세·변동성·신용·달러 흐름)를 0~100 공포-탐욕 척도로 재해석한 자체 산출값입니다.")
 
@@ -2249,7 +2256,7 @@ def render_macro_risk_chart(is_us: bool):
         xaxis=dict(gridcolor="#1c3049", tickfont=dict(color="#94a3b8")),
         yaxis=dict(gridcolor="#1c3049", tickfont=dict(color="#94a3b8"), title="시작일=100"),
     )
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key=f"macro_risk_chart_{'us' if is_us else 'kr'}")
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=f"macro_risk_chart_{'us' if is_us else 'kr'}")
 
 
 def render_market_dashboard():
@@ -2311,7 +2318,7 @@ def render_market_dashboard():
         st.dataframe(
             market_components_frame(market),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={"점수": st.column_config.ProgressColumn("점수", min_value=0, max_value=100, format="%.1f")},
         )
         st.caption(f"{selected}은 현재 **{market_label_ko(market.label)}** 상태로 해석합니다. 개별 구성요소보다 여러 축이 같은 방향으로 움직이는지 확인하는 것이 중요합니다.")
@@ -2440,7 +2447,7 @@ def render_scanner_section():
                 col_config={c: st.column_config.NumberColumn(c, format="%.2f") for c in price_cols_ko if c in shown.columns}
                 if key in ("Pullback Setups","Momentum Setups"):
                     st.caption("진입가·손절가·목표가는 개별 종목 상세분석과 동일한 방식(구조적 지지/저항 + ATR)으로 계산한 참고 가격입니다.")
-                event=st.dataframe(shown,hide_index=True,use_container_width=True,on_select="rerun",selection_mode="single-row",key=f"scan_{key}",column_config=col_config)
+                event=st.dataframe(shown,hide_index=True,width="stretch",on_select="rerun",selection_mode="single-row",key=f"scan_{key}",column_config=col_config)
                 selected=event.selection.rows if event and hasattr(event,"selection") else []
                 if selected:
                     row=frame.iloc[selected[0]]
@@ -2720,7 +2727,7 @@ def render_calibration(a: dict, symbol: str):
                 "검증 가능 종료일": hs.get("end"),
                 "유효 거래일 수": hs.get("count", 0),
             })
-        st.dataframe(pd.DataFrame(horizon_rows), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(horizon_rows), hide_index=True, width="stretch")
         st.markdown(f"""
 - **검증 기준 {threshold}점**은 정확히 {threshold}점인 날만 뜻하지 않습니다. **Entry Score ≥ {threshold}**, 즉 **{threshold}~100점**의 과거 상태를 포함합니다.
 - **전체 가격 데이터**는 현재 불러온 가격 이력 전체입니다.
@@ -2759,8 +2766,9 @@ def render_calibration(a: dict, symbol: str):
         """)
 
     run = st.button("과거 진입 검증 실행", type="primary")
-    cache_key = f"calibration_result_{CALIBRATION_LOGIC_VERSION}_{symbol}_{threshold}"
+    cache_key = calibration_key(symbol, threshold, a["frame"], a.get("benchmark"))
     if run:
+        st.session_state.pop(cache_key, None)
         try:
             with st.spinner("과거 각 거래일의 눌림목·모멘텀 Setup을 재구성하는 중입니다..."):
                 detail, summary = run_setup_calibration(a["frame"], a["benchmark"], float(threshold))
@@ -2775,6 +2783,7 @@ def render_calibration(a: dict, symbol: str):
         return
 
     detail, summary = result
+    render_execution_lab(a["frame"], detail, symbol, threshold)
     if summary.empty:
         st.info("현재 기준에서는 충분한 과거 검증 결과가 없습니다. 기준점수를 조금 낮추거나 더 긴 가격 이력이 확보된 종목에서 다시 확인해 보세요.")
         return
@@ -2891,7 +2900,7 @@ def render_calibration(a: dict, symbol: str):
                 "Hit CI Low 20D": "95% 참고구간 하한(%)", "Hit CI High 20D": "95% 참고구간 상한(%)",
                 "Benchmark Samples 20D": "시장 비교 가능 사례", "Avg Excess 20D": "평균 시장 초과수익(%p)",
                 "Worst 20D": "최악 20D 수익률(%)", "Worst MDD20": "최악 20D 최대낙폭(%)"})
-        st.dataframe(diagnostics, hide_index=True, use_container_width=True)
+        st.dataframe(diagnostics, hide_index=True, width="stretch")
         st.caption("95% 참고구간은 상승 사례 수에 Wilson 방법을 적용한 값입니다. 독립 표본을 가정하므로 같은 종목·국면의 상관관계는 반영하지 못하며, 미래 상승 확률 구간이 아닙니다. 사례 수와 Setup 집중도를 함께 확인하세요.")
         st.caption("시장 초과수익은 같은 시작일·20거래일 후 날짜의 종목 수익률 − 벤치마크 수익률입니다. 양 끝의 시장 가격이 모두 있는 사례만 사용하고 결측을 채우지 않습니다. 최악 사례는 이 검증 표본 안의 최솟값이며 미래 최대손실 한도가 아닙니다. 모두 거래비용 전 종가 기준입니다.")
 
@@ -2965,7 +2974,7 @@ def render_calibration(a: dict, symbol: str):
             "평균 60D": "{:+.2f}%",
             "평균 최대 하락폭 20D": "{:+.2f}%",
         }
-        st.dataframe(shown.style.format(fmt, na_rep="—"), hide_index=True, use_container_width=True)
+        st.dataframe(shown.style.format(fmt, na_rep="—"), hide_index=True, width="stretch")
         st.markdown("""
 **쉽게 읽는 법**
 - **기준 이상 거래일**: 선택한 점수 이상(예: 40점 선택 시 40~100점)이었던 모든 거래일입니다.
@@ -3004,12 +3013,12 @@ def render_calibration(a: dict, symbol: str):
                         "5D": "{:+.2f}%", "10D": "{:+.2f}%", "20D": "{:+.2f}%",
                         "60D": "{:+.2f}%", "MDD20": "{:+.2f}%",
                     }, na_rep="—"),
-                    hide_index=True, use_container_width=True,
+                    hide_index=True, width="stretch",
                 )
                 st.caption("검증 기준일은 Entry Score가 기준 이상인 거래일 중 20D 성과 구간이 과도하게 겹치지 않도록 최소 20거래일 간격으로 선택한 날짜입니다. 같은 Setup 구간이 길게 지속되면 한 구간 안에서도 여러 기준일이 포함될 수 있습니다.")
 
     with st.expander("과거 검증 원자료 보기"):
-        st.dataframe(detail.tail(250), hide_index=True, use_container_width=True)
+        st.dataframe(detail.tail(250), hide_index=True, width="stretch")
         st.caption("원자료의 pullback/momentum은 과거 각 거래일에서 재계산한 Entry 점수이며, *_sample_5d/10d/20d/60d가 각 기간의 실제 성과 검증 기준일을 표시합니다. Calibration은 과거 시장 국면을 중립으로 고정한 가격 기반 검증입니다.")
 
     st.caption("과거 결과는 미래 성과를 보장하지 않습니다. Calibration은 현재 Entry Engine을 보조하는 Historical Validation Layer로 사용하고, 현재 시장환경·Risk·옵션·기업 품질과 함께 해석하세요.")
@@ -3017,7 +3026,7 @@ def render_calibration(a: dict, symbol: str):
 
 # -------------------- App shell --------------------
 st.title("Stock Analyzer by Kijungnam")
-st.caption("v6_A_0.2 · MULTI-LENS SETUP & DECISION SYSTEM · Trade Lab Plus")
+st.caption("v6_A_0.3 · MULTI-LENS SETUP & DECISION SYSTEM · Trade Lab Plus")
 
 with st.expander("🔥 V6 종목 스캐너 · 시장 전체 후보 찾기", expanded=False):
     render_scanner_section()
@@ -3030,7 +3039,7 @@ if results:
     labels=[f"{x['name']} · {x['symbol']} · {x.get('exchange','')}" for x in results]
     choice=st.selectbox("검색 후보",labels)
     selected_symbol=results[labels.index(choice)]["symbol"]
-    if st.button("분석 시작",type="primary",use_container_width=True):
+    if st.button("분석 시작",type="primary",width="stretch"):
         st.session_state["symbol"]=selected_symbol
 symbol=st.session_state.get("symbol","")
 if symbol:
@@ -3049,7 +3058,7 @@ analysis=None
 analysis_modes=("🧭 V6 통합 판단","📊 핵심 분석","🎯 퀀트 분석","🧩 옵션 분석","🧪 과거 진입 검증")
 if symbol and mode in analysis_modes:
     try:
-        with st.spinner(f"{symbol} · V6.0.13 엔진을 계산하는 중입니다..."):
+        with st.spinner(f"{symbol} · v6_A_0.3 엔진을 계산하는 중입니다..."):
             analysis=build_full_analysis(symbol)
     except Exception as exc:
         st.error(f"분석을 계산하지 못했습니다: {exc}")
@@ -3097,5 +3106,5 @@ elif mode=="💾 History":
         except Exception as exc: st.error(f"가져오기 실패: {exc}")
     if symbol:
         rows=HISTORY.rows(symbol,100)
-        if rows: st.dataframe(pd.DataFrame(rows),hide_index=True,use_container_width=True)
+        if rows: st.dataframe(pd.DataFrame(rows),hide_index=True,width="stretch")
         else: st.info("현재 선택 종목의 V6 저장 이력이 없습니다.")

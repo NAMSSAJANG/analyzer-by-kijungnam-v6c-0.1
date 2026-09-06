@@ -15,7 +15,7 @@ HORIZONS = (5, 10, 20, 60)
 PRIMARY_HORIZON = 20
 MAX_CALIBRATION_WINDOW = 420
 MIN_TECH_HISTORY = 230
-CALIBRATION_LOGIC_VERSION = "v6_A_0.2"
+CALIBRATION_LOGIC_VERSION = "v6_A_0.3"
 
 
 def wilson_interval(successes: int, total: int) -> tuple[float, float]:
@@ -177,6 +177,9 @@ def run_setup_calibration(
         rows.append({
             "date": pd.Timestamp(hist.index[-1]).date().isoformat(),
             "close": now,
+            **{f"{prefix}_{field}": getattr(setup, field, np.nan)
+               for prefix, setup in (("pullback", setups.pullback), ("momentum", setups.momentum))
+               for field in ("stop_loss", "target1")},
             "pullback": setups.pullback.score,
             "momentum": setups.momentum.score,
             "pullback_status": setups.pullback.status,
