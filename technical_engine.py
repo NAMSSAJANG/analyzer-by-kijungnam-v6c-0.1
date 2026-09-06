@@ -7,6 +7,13 @@ from core_models import TechnicalSnapshot
 from scoring_utils import clip, scale, weighted
 
 
+def period_return(close: pd.Series, periods: int) -> float:
+    """A return over N intervals requires N+1 observations; do not shorten it."""
+    if periods < 1 or len(close) <= periods:
+        return float("nan")
+    return float((close.iloc[-1] / close.iloc[-periods - 1] - 1) * 100)
+
+
 def _rsi(close: pd.Series, n: int = 14) -> pd.Series:
     delta = close.diff()
     up = delta.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
@@ -27,9 +34,10 @@ def _adx(frame: pd.DataFrame, n: int = 14) -> tuple[pd.Series, pd.Series]:
         (frame["Low"] - frame["Close"].shift()).abs(),
     ], axis=1).max(axis=1)
     atr = tr.ewm(alpha=1 / n, adjust=False).mean()
-    p = 100 * pd.Series(plus, index=frame.index).ewm(alpha=1 / n, adjust=False).mean() / atr
-    m = 100 * pd.Series(minus, index=frame.index).ewm(alpha=1 / n, adjust=False).mean() / atr
-    adx = (100 * (p - m).abs() / (p + m).replace(0, np.nan)).ewm(alpha=1 / n, adjust=False).mean()
+    p = 100 * pd.Series(plus, index=frame.index).ewm(alpha=1 / n, adjust=False).mean() / atr.replace(0, np.nan)
+    m = 100 * pd.Series(minus, index=frame.index).ewm(alpha=1 / n, adjust=False).mean() / atr.replace(0, np.nan)
+    dx = (100 * (p - m).abs() / (p + m).replace(0, np.nan)).mask(((p + m) == 0) | (atr == 0), 0.0)
+    adx = dx.ewm(alpha=1 / n, adjust=False).mean()
     return adx, atr
 
 
@@ -49,7 +57,7 @@ def build_technical_snapshot(frame: pd.DataFrame, benchmark: pd.DataFrame | None
     obv = (np.sign(c.diff()).fillna(0) * v).cumsum()
 
     def ret(n: int) -> float:
-        return float((c.iloc[-1] / c.iloc[-min(n, len(c))] - 1) * 100)
+        return period_return(c, n)
 
     now = float(c.iloc[-1])
     atr = float(atr_series.iloc[-1])
@@ -79,8 +87,8 @@ def build_technical_snapshot(frame: pd.DataFrame, benchmark: pd.DataFrame | None
     ])
     obv20 = obv.tail(20)
     obv_slope = float((obv20.iloc[-1] - obv20.iloc[0]) / max(v.tail(20).sum(), 1))
-    up_volume = float(v.tail(20)[c.tail(20).diff() > 0].sum())
-    down_volume = float(v.tail(20)[c.tail(20).diff() < 0].sum())
+    up_volume = float(v.tail(20)[c.diff().tail(20) > 0].sum())
+    down_volume = float(v.tail(20)[c.diff().tail(20) < 0].sum())
     up_down_ratio = up_volume / max(down_volume, 1)
     demand = weighted([
         (scale(vol_ratio, .55, 2.0), .30),
@@ -92,11 +100,9 @@ def build_technical_snapshot(frame: pd.DataFrame, benchmark: pd.DataFrame | None
     if benchmark is not None and not benchmark.empty and "Close" in benchmark:
         b = benchmark["Close"].dropna().astype(float)
         joined = pd.concat([c.rename("stock"), b.rename("bench")], axis=1).dropna()
-        if len(joined) >= 66:
-            s3 = (joined.stock.iloc[-1] / joined.stock.iloc[-66] - 1) * 100
-            b3 = (joined.bench.iloc[-1] / joined.bench.iloc[-66] - 1) * 100
-            s6 = (joined.stock.iloc[-1] / joined.stock.iloc[-126] - 1) * 100 if len(joined) >= 126 else s3
-            b6 = (joined.bench.iloc[-1] / joined.bench.iloc[-126] - 1) * 100 if len(joined) >= 126 else b3
+        if len(joined) >= 67:
+            s3, b3 = period_return(joined.stock, 66), period_return(joined.bench, 66)
+            s6, b6 = period_return(joined.stock, 126), period_return(joined.bench, 126)
             relative_strength = weighted([(scale(s3 - b3, -15, 25), .60), (scale(s6 - b6, -25, 40), .40)])
 
     prior_high20 = float(c.iloc[-21:-1].max())

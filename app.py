@@ -29,8 +29,9 @@ from scoring_utils import percentile_score
 from setup_engine import build_setups
 from sr_engine import build_zones
 from technical_engine import build_technical_snapshot
+from trade_engine import Costs, dec, position_size
 
-st.set_page_config(page_title="Stock Analyzer V6.0.22", page_icon="📈", layout="wide")
+st.set_page_config(page_title="Stock Analyzer v6_A_0.2", page_icon="📈", layout="wide")
 
 DB_FILE = Path(os.getenv("ANALYZER_DB_FILE", ".data/stock_analyzer_v6.sqlite"))
 HISTORY = SQLiteHistoryStore(DB_FILE)
@@ -988,7 +989,7 @@ def render_position_sizing(setup, symbol: str, risk, title: str):
     '이 손절가 기준으로 얼마나 사는 게 리스크 관리상 합리적인가'를 계산해 보여주는 보조 도구입니다."""
     if (setup.entry_price is None or setup.stop_loss is None
             or not np.isfinite(setup.entry_price) or not np.isfinite(setup.stop_loss)
-            or setup.entry_price <= setup.stop_loss):
+            or not 0 < setup.stop_loss < setup.entry_price):
         return
     is_kr = market_for_symbol(symbol) == "KR"
     default_account = 10_000_000.0 if is_kr else 10_000.0
@@ -1007,7 +1008,7 @@ def render_position_sizing(setup, symbol: str, risk, title: str):
             account_size = float(acct_str.replace(",", "").replace(" ", "").replace("원", "").replace("$", ""))
         except ValueError:
             account_size = -1.0
-        if account_size < 0:
+        if not np.isfinite(account_size) or account_size < 0:
             ic1.caption("숫자만 입력해 주세요. 예: 10,000,000")
         else:
             ic1.caption(f"입력값 확인 · {_money_cur(account_size, is_kr)}")
@@ -1015,28 +1016,42 @@ def render_position_sizing(setup, symbol: str, risk, title: str):
             "1회 손실 허용 비율 (%)", min_value=0.1, max_value=10.0, value=1.0, step=0.1,
             key=f"riskpct_{setup.name}_{symbol}",
         )
-        risk_per_share = setup.entry_price - setup.stop_loss
-        if account_size <= 0 or risk_per_share <= 0:
+        if not np.isfinite(account_size) or account_size <= 0:
             st.info("계좌 규모를 올바르게 입력해 주세요.")
             return
 
+        c = st.columns(2)
+        available_cash = c[0].number_input("신규 진입 가능 현금", min_value=0.0, value=account_size, key=f"sizing_cash_{setup.name}_{symbol}")
+        max_weight = c[1].number_input("이번 진입 최대 투입 비중 (%)", 0.0, 100.0, 100.0, 5.0, key=f"sizing_weight_{setup.name}_{symbol}")
+        c = st.columns(4)
+        buy_fee = c[0].number_input("매수 수수료 (%)", 0.0, 10.0, 0.0, .01, key=f"sizing_bf_{setup.name}_{symbol}")
+        sell_fee = c[1].number_input("매도 수수료·거래세 (%)", 0.0, 20.0, 0.0, .01, key=f"sizing_sf_{setup.name}_{symbol}")
+        slip = c[2].number_input("불리한 체결 오차 (%)", 0.0, 10.0, 0.0, .01, key=f"sizing_slip_{setup.name}_{symbol}")
+        gap = c[3].number_input("손절가보다 추가 하락 (%)", 0.0, 99.0, 0.0, .5, key=f"sizing_gap_{setup.name}_{symbol}")
+        try:
+            sized = position_size(account_size, available_cash, setup.entry_price, setup.stop_loss,
+                setup.target1, risk_pct_input, max_weight, Costs(dec(buy_fee) / 100, dec(sell_fee) / 100, 0, dec(slip) / 100),
+                risk.position_size_multiplier, gap)
+        except ValueError as exc:
+            st.info(str(exc))
+            return
+        risk_per_share = sized["주당 손실"]
         base_risk_amount = account_size * risk_pct_input / 100
-        adj_risk_amount = base_risk_amount * risk.position_size_multiplier
+        adj_risk_amount = sized["손실 허용액"]
         shares_by_risk = int(adj_risk_amount // risk_per_share)
-        max_affordable_shares = int(account_size // setup.entry_price)
-        capped_by_cash = shares_by_risk > max_affordable_shares
-        shares = min(shares_by_risk, max_affordable_shares)
-        position_value = shares * setup.entry_price
-        actual_risk_amount = shares * risk_per_share
-        position_pct = position_value / account_size * 100 if account_size else 0.0
-        actual_risk_pct = actual_risk_amount / account_size * 100 if account_size else 0.0
+        shares = sized["수량"]
+        capped_by_cash = shares < shares_by_risk
+        position_value = sized["매수 투입액"]
+        actual_risk_amount = sized["손절 예상손실"]
+        position_pct = sized["투입 비중(%)"]
+        actual_risk_pct = sized["계좌 손실률(%)"]
         multiplier_active = risk.position_size_multiplier < 0.999
 
-        cash_left = account_size - position_value
+        cash_left = sized["남은 현금"]
         narrative = (
             f"진입가 <b>{_money_cur(setup.entry_price, is_kr)}</b>에 참고 수량 <b>{shares:,}주</b>를 매수하면 "
             f"투입 금액은 <b>{_money_cur(position_value, is_kr)}</b>이고, 계좌에는 <b>{_money_cur(cash_left, is_kr)}</b>이 현금으로 남습니다.<br>"
-            f"손절가 <b>{_money_cur(setup.stop_loss, is_kr)}</b>까지 하락해 정리하면, 주당 <b>{_money_cur(risk_per_share, is_kr)}</b>씩(진입가 대비 -{setup.risk_pct:.1f}%) "
+            f"손절 체결 가정가 <b>{_money_cur(sized['손절 체결 가정가'], is_kr)}</b>에서 정리하면, 비용 포함 주당 <b>{_money_cur(risk_per_share, is_kr)}</b>씩 "
             f"총 <b>{_money_cur(actual_risk_amount, is_kr)}</b>을 잃습니다 — 계좌 전체 기준으로는 <b>{actual_risk_pct:.1f}%</b> 손실입니다."
         )
         st.markdown(f"<div class='sizing-flow'>{narrative}</div>", unsafe_allow_html=True)
@@ -1044,7 +1059,7 @@ def render_position_sizing(setup, symbol: str, risk, title: str):
         r1, r2, r3, r4 = st.columns(4)
         r1.metric("허용 손실 금액", _money_cur(adj_risk_amount, is_kr), (f"Risk 배율 {risk.position_size_multiplier:.2f}× 적용" if multiplier_active else f"계좌의 {risk_pct_input:.1f}%"))
         r2.metric("주당 손절 리스크", _money_cur(risk_per_share, is_kr), f"진입가 대비 -{setup.risk_pct:.1f}%" if setup.risk_pct else None)
-        r3.metric("참고 수량", f"{shares:,}주", "현금 한도로 축소됨" if capped_by_cash else None)
+        r3.metric("참고 수량", f"{shares:,}주", sized["제한 요인"])
         r4.metric("투입 금액", _money_cur(position_value, is_kr), f"계좌의 {position_pct:.1f}% · 잔여 현금 {_money_cur(cash_left, is_kr)}")
 
         if shares == 0 and shares_by_risk == 0:
@@ -1062,12 +1077,12 @@ def render_position_sizing(setup, symbol: str, risk, title: str):
             )
         if capped_by_cash:
             st.info(
-                f"손실 허용 비율 기준으로는 {shares_by_risk:,}주가 필요하지만, 입력한 계좌 규모로는 최대 {max_affordable_shares:,}주까지만 살 수 있어 그만큼으로 제한했습니다. "
+                f"현금 또는 투입 비중 한도를 반영해 {shares:,}주로 제한했습니다. "
                 f"이 경우 실제 손절 시 손실은 목표보다 작은 {_money_cur(actual_risk_amount, is_kr)}(계좌의 {actual_risk_pct:.1f}%)입니다."
             )
         if multiplier_active:
             st.caption(f"기본 허용 손실 한도 {_money_cur(base_risk_amount, is_kr)} 중, 현재 Risk 상태({risk_ko(risk.level)})를 반영해 {_money_cur(adj_risk_amount, is_kr)}까지만 쓰도록 자동으로 낮췄습니다.")
-        st.caption("실제 매수 여부·수량·분할 진입 방식은 본인 판단과 계좌 규정에 따라 결정하세요. 세금·수수료·슬리피지는 반영되지 않았습니다.")
+        st.caption(f"1차 목표 비용 포함 순손익비 {sized['순손익비']:.2f} · 신규 진입 물량만 계산합니다. 입력한 수수료·매도세·체결오차를 반영하며, 기존 보유분과 양도소득세는 포함하지 않습니다. 실제 급락 시 손실은 가정치를 초과할 수 있습니다.")
 
 
 def render_entry_engine(a: dict):
@@ -1462,7 +1477,7 @@ def render_decision_dashboard(a: dict, symbol: str):
         ("종목 매력도 (Opportunity)",opp.score,"전체 관심 가치"),
         ("기업 품질 (Company Quality)",company.score,f"커버리지 {company.coverage*100:.0f}%"),
         ("퀀트 종합 (Quant Composite)",q["score"],"정량 근거"),
-        ("추세 강도 (Trend Strength)",tech.trend,f"12M {tech.ret_12m:+.1f}%"),
+        ("추세 강도 (Trend Strength)",tech.trend,f"12M {pct(tech.ret_12m, 1)}"),
         ("상대강도 (Relative Strength)",tech.relative_strength,"시장 대비"),
     ]):
         with col: score_card(label,value,sub,summary=True)
@@ -1547,7 +1562,7 @@ def render_analysis(a: dict, symbol: str):
     items=[
         ("종목 매력도 (Opportunity)",opp.score,"좋은 종목인가를 평가 · Entry/Risk는 별도"),
         ("기업 품질 (Company Quality)",company.score,f"데이터 커버리지 {company.coverage*100:.0f}% · {company.confidence}"),
-        ("추세 강도 (Trend Strength)",tech.trend,f"12M {tech.ret_12m:+.1f}%"),
+        ("추세 강도 (Trend Strength)",tech.trend,f"12M {pct(tech.ret_12m, 1)}"),
         ("상대강도 (Relative Strength)",tech.relative_strength,"시장 벤치마크 대비 가격 리더십"),
         ("모멘텀·수급 (Momentum / Demand)",.60*tech.momentum+.40*tech.demand,f"RSI {tech.rsi:.1f} · 거래량 {tech.volume_ratio:.2f}x"),
     ]
@@ -2869,6 +2884,17 @@ def render_calibration(a: dict, symbol: str):
             )
 
     st.markdown("<div class='v6-section'></div>", unsafe_allow_html=True)
+    with st.expander("표본 오차 · 시장 대비 성과 · 최악 사례", expanded=True):
+        diagnostics = summary[[c for c in ["Setup", "Validation 20D", "Hit 20D", "Hit CI Low 20D",
+            "Hit CI High 20D", "Benchmark Samples 20D", "Avg Excess 20D", "Worst 20D", "Worst MDD20"] if c in summary]].rename(columns={
+                "Setup": "진입 방식", "Validation 20D": "20D 사례 수", "Hit 20D": "상승 비율(%)",
+                "Hit CI Low 20D": "95% 참고구간 하한(%)", "Hit CI High 20D": "95% 참고구간 상한(%)",
+                "Benchmark Samples 20D": "시장 비교 가능 사례", "Avg Excess 20D": "평균 시장 초과수익(%p)",
+                "Worst 20D": "최악 20D 수익률(%)", "Worst MDD20": "최악 20D 최대낙폭(%)"})
+        st.dataframe(diagnostics, hide_index=True, use_container_width=True)
+        st.caption("95% 참고구간은 상승 사례 수에 Wilson 방법을 적용한 값입니다. 독립 표본을 가정하므로 같은 종목·국면의 상관관계는 반영하지 못하며, 미래 상승 확률 구간이 아닙니다. 사례 수와 Setup 집중도를 함께 확인하세요.")
+        st.caption("시장 초과수익은 같은 시작일·20거래일 후 날짜의 종목 수익률 − 벤치마크 수익률입니다. 양 끝의 시장 가격이 모두 있는 사례만 사용하고 결측을 채우지 않습니다. 최악 사례는 이 검증 표본 안의 최솟값이며 미래 최대손실 한도가 아닙니다. 모두 거래비용 전 종가 기준입니다.")
+
     st.subheader("5. 현재 신호 × 과거 검증")
     preferred = setups.preferred
     if preferred == "Pullback Preferred":
@@ -2991,7 +3017,7 @@ def render_calibration(a: dict, symbol: str):
 
 # -------------------- App shell --------------------
 st.title("Stock Analyzer by Kijungnam")
-st.caption("v6_A_0.1 · MULTI-LENS SETUP & DECISION SYSTEM · Trade Lab")
+st.caption("v6_A_0.2 · MULTI-LENS SETUP & DECISION SYSTEM · Trade Lab Plus")
 
 with st.expander("🔥 V6 종목 스캐너 · 시장 전체 후보 찾기", expanded=False):
     render_scanner_section()

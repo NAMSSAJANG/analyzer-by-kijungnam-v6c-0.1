@@ -15,7 +15,21 @@ HORIZONS = (5, 10, 20, 60)
 PRIMARY_HORIZON = 20
 MAX_CALIBRATION_WINDOW = 420
 MIN_TECH_HISTORY = 230
-CALIBRATION_LOGIC_VERSION = "v615"
+CALIBRATION_LOGIC_VERSION = "v6_A_0.2"
+
+
+def wilson_interval(successes: int, total: int) -> tuple[float, float]:
+    """95% Wilson interval in percent; an independence-based descriptive reference."""
+    if not 0 <= successes <= total or int(successes) != successes or int(total) != total:
+        raise ValueError("표본 수와 상승 사례 수를 확인하세요.")
+    if total == 0:
+        return np.nan, np.nan
+    z = 1.959963984540054
+    p = successes / total
+    denom = 1 + z * z / total
+    center = (p + z * z / (2 * total)) / denom
+    half = z * np.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
+    return max(0.0, center - half) * 100, min(1.0, center + half) * 100
 
 
 def close_drawdown(prices) -> float:
@@ -119,6 +133,8 @@ def run_setup_calibration(
     Regime is held neutral (50) until a true point-in-time regime store is available.
     """
     d = frame.dropna(subset=["Close"]).copy()
+    if not np.isfinite(threshold) or not 0 <= threshold <= 100:
+        raise ValueError("검증 기준점수는 0~100이어야 합니다.")
     if len(d) < 330:
         raise ValueError("Calibration requires at least ~330 trading days.")
 
@@ -176,6 +192,19 @@ def run_setup_calibration(
     if detail.empty:
         return detail, pd.DataFrame()
 
+    # Exact endpoint dates: do not fill missing market prices with future quotes.
+    detail["bench_20d"] = np.nan
+    if benchmark is not None and not benchmark.empty and "Close" in benchmark:
+        b = pd.to_numeric(benchmark["Close"], errors="coerce").copy()
+        b.index = pd.Index(pd.to_datetime(b.index).date)
+        b = b[~b.index.duplicated(keep="last")]
+        aligned = b.reindex(pd.Index(pd.to_datetime(d.index).date))
+        aligned = aligned.where(np.isfinite(aligned) & (aligned > 0))
+        fwd = (aligned.shift(-20) / aligned - 1) * 100
+        by_date = dict(zip((x.isoformat() for x in aligned.index), fwd))
+        detail["bench_20d"] = detail["date"].map(by_date)
+    detail["excess_20d"] = detail["fwd_20d"] - detail["bench_20d"]
+
     summary_rows: list[dict] = []
     for name, col, prefix in (
         ("Pullback", "pullback", "pullback"),
@@ -203,6 +232,8 @@ def run_setup_calibration(
         n20 = int(len(sig20))
         positive20 = int((sig20["fwd_20d"] > 0).sum()) if n20 else 0
         represented_eps20, max_ep_share20 = _episode_concentration(episode_ids, sample_positions[20])
+        ci_low, ci_high = wilson_interval(positive20, n20)
+        matched = sig20.dropna(subset=["excess_20d"])
 
         def avg_for(h: int) -> float:
             s = sample_frames[h]
@@ -221,6 +252,12 @@ def run_setup_calibration(
             "Max Episode Share 20D": max_ep_share20,
             "Positive 20D": positive20,
             "Hit 20D": float(positive20 / n20 * 100) if n20 else np.nan,
+            "Hit CI Low 20D": ci_low,
+            "Hit CI High 20D": ci_high,
+            "Worst 20D": float(sig20["fwd_20d"].min()) if n20 else np.nan,
+            "Worst MDD20": float(sig20["mdd_20d"].min()) if n20 else np.nan,
+            "Benchmark Samples 20D": len(matched),
+            "Avg Excess 20D": float(matched["excess_20d"].mean()) if len(matched) else np.nan,
             "Median 20D": float(sig20["fwd_20d"].median()) if n20 else np.nan,
             "Avg 5D": avg_for(5),
             "Avg 10D": avg_for(10),
