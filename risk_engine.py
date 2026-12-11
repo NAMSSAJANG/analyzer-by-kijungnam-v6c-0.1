@@ -12,7 +12,10 @@ from scoring_utils import clip, scale, weighted
 _KRW_PER_USD_APPROX = 1_350.0
 
 
-def build_risk_snapshot(tech: TechnicalSnapshot, market: MarketRegimeSnapshot, earnings_days: int | None = None) -> RiskSnapshot:
+def build_risk_snapshot(tech: TechnicalSnapshot, market: MarketRegimeSnapshot, earnings_days: int | None = None,
+                        unknown_earnings_risk: float = 20.0) -> RiskSnapshot:
+    """unknown_earnings_risk: historical replays keep 20 (no past calendar);
+    the live screen passes a higher value so an unknown date is not read as safe."""
     ext_metric = max(tech.dist_ema20_atr, 0) + max(tech.rsi - 70, 0) / 8
     extension_risk = scale(ext_metric, .5, 3.5)
     extension = "Normal" if extension_risk < 35 else "Elevated" if extension_risk < 65 else "High" if extension_risk < 85 else "Extreme"
@@ -21,7 +24,8 @@ def build_risk_snapshot(tech: TechnicalSnapshot, market: MarketRegimeSnapshot, e
     volatility = "Low" if vol_risk < 25 else "Normal" if vol_risk < 50 else "Elevated" if vol_risk < 75 else "Extreme"
 
     if earnings_days is None or earnings_days < 0:
-        earnings_risk = 20.0; earnings = "Unknown / Normal"
+        earnings_risk = float(unknown_earnings_risk)
+        earnings = "Unknown / Normal" if earnings_risk <= 20 else "Unknown · Check Date"
     elif earnings_days <= 2:
         earnings_risk = 95.0; earnings = f"Event Risk · D-{earnings_days}"
     elif earnings_days <= 7:

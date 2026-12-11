@@ -1,0 +1,28 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Release integrity
+        run: python verify_release.py
+      - name: Unit tests
+        run: python -m unittest test_trade_engine test_calculations_v602 test_execution_engine test_market_defaults
+      - name: Smoke test
+        run: python smoke_test.py
+      - name: UI tests
+        run: |
+          python test_analysis_ui.py
+          python test_execution_ui.py
+          python test_trade_ui.py
