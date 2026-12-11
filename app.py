@@ -174,40 +174,84 @@ MARKET_COMPONENT_KO = {
 
 st.markdown("""
 <style>
-.stApp{background:linear-gradient(180deg,#07111f 0%,#081525 100%)}
-.block-container{padding-top:1.1rem;max-width:1480px;padding-bottom:4rem}
+.stApp{background:#0a0a0a}
+.block-container{padding-top:3.2rem;max-width:1480px;padding-bottom:4rem}
 h1,h2,h3{letter-spacing:-.025em}
 .v6-section{height:1px;margin:46px 0 20px}
-.v6-card{box-sizing:border-box;border:1px solid #29415e;border-radius:16px;padding:19px;background:#0d1b2d;height:100%;min-height:176px;margin-bottom:18px}
+.v6-card{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:19px;background:#141414;height:100%;min-height:176px;margin-bottom:18px}
 .v6-card.compact{height:226px;min-height:226px;overflow:auto}.v6-card.summary{height:224px;min-height:224px;overflow:hidden}.v6-card.risk{height:220px;min-height:220px}.v6-card.entry{height:198px;min-height:198px;margin-bottom:20px}.v6-card.consensus-lens{height:206px;min-height:206px;overflow:hidden}
-.v6-kicker{font-size:.72rem;font-weight:850;letter-spacing:.14em;color:#38bdf8;margin-bottom:9px}
-.v6-value{font-size:2rem;font-weight:900;color:#f8fafc;line-height:1.15;margin:4px 0 8px}.v6-sub{color:#94a3b8;line-height:1.65;font-size:.88rem}
-.v6-pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#102c46;color:#7dd3fc;font-weight:750;margin:3px 4px 3px 0}
-.decision{border:1px solid #315272;border-radius:18px;padding:22px;background:linear-gradient(135deg,#0d1b2d,#10243a);margin:15px 0 24px}
-.decision h2{margin:.2rem 0 .8rem}.decision p{color:#dbeafe;line-height:1.78;margin:.42rem 0}
-.brief-card{box-sizing:border-box;border:1px solid #29415e;border-radius:15px;padding:21px;background:#0d1b2d;height:286px;min-height:286px;color:#dbeafe;margin-bottom:22px;overflow:auto}
-.brief-card.wide{height:auto;min-height:180px}.brief-card h3{color:#f8fafc;margin:.1rem 0 1rem;font-size:1.28rem}.brief-card p{line-height:1.78;margin:0;color:#dbeafe}
-.status-green{color:#34d399}.status-teal{color:#2dd4bf}.status-blue{color:#60a5fa}.status-yellow{color:#fbbf24}.status-orange{color:#fb923c}.status-red{color:#fb7185}.status-muted{color:#94a3b8}
-.zone{border-left:4px solid #38bdf8;background:#0d1b2d;border-radius:10px;padding:13px;margin:7px 0}.zone.r{border-left-color:#fb7185}
-.explain{box-sizing:border-box;border:1px solid #29415e;border-radius:14px;padding:16px 18px;background:#0a1728;color:#cbd5e1;line-height:1.72;height:132px;min-height:132px;margin-bottom:18px}
-.indicator-row{border:1px solid #29415e;border-left:3px solid #64748b;border-radius:11px;padding:13px 15px;margin:9px 0;background:#0d1b2d;display:flex;justify-content:space-between;gap:20px;align-items:center}
-.indicator-row.good{border-left-color:#10b981}.indicator-row.bad{border-left-color:#ef4444}.indicator-row small{display:block;color:#8292a8;margin-top:5px;line-height:1.55}.indicator-row strong{text-align:right;white-space:nowrap}
-.scenario{box-sizing:border-box;border-radius:13px;padding:17px;min-height:160px;height:100%}.scenario h4{margin:0 0 15px;font-size:1.1rem}.scenario p{margin:0;line-height:1.72}.up{background:#103c30;color:#6ee7b7}.mid{background:#102d4d;color:#7dd3fc}.down{background:#451d28;color:#fda4af}
-.pulse-shell{box-sizing:border-box;border:1px solid #29415e;border-radius:13px;padding:14px;background:#0d1b2d;min-height:174px;margin-bottom:10px}
-.pulse-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pulse-head b{color:#f8fafc}.pulse-up{color:#34d399}.pulse-down{color:#fb7185}
-.cal-help{border:1px solid #315272;background:#0d1b2d;border-radius:14px;padding:15px 17px;line-height:1.72;color:#cbd5e1;margin:8px 0 15px}
-.cal-current{box-sizing:border-box;border:1px solid #29415e;border-radius:15px;padding:18px 19px;background:#0d1b2d;min-height:190px;height:auto;margin-bottom:14px}.cal-current .score{font-size:2rem;font-weight:900;line-height:1.1;margin:8px 0}.cal-current .state{font-weight:850;margin-bottom:8px}.cal-compare{border:1px solid #315272;border-radius:16px;padding:18px 20px;background:linear-gradient(135deg,#0d1b2d,#10243a);margin:12px 0 20px;line-height:1.72}.cal-strategy{box-sizing:border-box;border:1px solid #29415e;border-radius:16px;padding:19px 20px;background:#0d1b2d;min-height:470px;height:auto;margin-bottom:18px;overflow:visible}.cal-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.cal-stat{border:1px solid #20344d;border-radius:11px;background:#0a1728;padding:10px 12px;min-height:88px}.cal-stat .k{color:#94a3b8;font-size:.76rem;font-weight:800;line-height:1.35}.cal-stat .v{font-size:1.18rem;font-weight:900;margin-top:4px;color:#f8fafc;line-height:1.25}.cal-tag{display:inline-block;border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:850;margin-left:6px}.cal-tag.ok{background:#123c32;color:#6ee7b7}.cal-tag.wait{background:#49371b;color:#fbbf24}.cal-tag.bad{background:#4a2028;color:#fda4af}.cal-style{border:1px solid #315272;border-radius:16px;padding:20px;background:#0a1728;margin:10px 0 20px}.cal-style h3{margin:.15rem 0 .65rem}.cal-section-note{color:#94a3b8;line-height:1.7;margin:-5px 0 14px}
-.delta-card{box-sizing:border-box;border:1px solid #29415e;border-radius:12px;padding:12px 14px;background:#0d1b2d;min-height:92px;margin:4px 0 14px}.delta-label{color:#94a3b8;font-size:.78rem;font-weight:800;line-height:1.4}.delta-value{font-size:1.22rem;font-weight:900;margin-top:6px}.delta-change{font-size:.83rem;font-weight:800;margin-left:7px}
-.risk-summary{border:1px solid #29415e;border-radius:12px;padding:13px 16px;background:#0a1728;margin:4px 0 10px;color:#cbd5e1;line-height:1.65}.consensus-summary{border:1px solid #315272;border-radius:16px;padding:18px 20px;background:linear-gradient(135deg,#0d1b2d,#10243a);margin:10px 0 16px;line-height:1.75;color:#dbeafe}.consensus-meter{border:1px solid #29415e;border-radius:13px;padding:14px 16px;background:#0a1728;min-height:104px}.consensus-meter .label{color:#94a3b8;font-size:.8rem;font-weight:800}.consensus-meter .value{font-size:1.7rem;font-weight:900;margin-top:7px;color:#f8fafc}
-.entry-decision-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 12px}.entry-decision-card{box-sizing:border-box;border:1px solid #29415e;border-radius:14px;padding:16px 17px;background:#0a1728;min-height:122px}.entry-decision-label{color:#94a3b8;font-size:.76rem;font-weight:850;line-height:1.45}.entry-decision-value{font-size:1.34rem;font-weight:900;margin-top:9px;line-height:1.35}.entry-decision-interpretation{border:1px solid #315272;border-radius:14px;padding:17px 19px;background:linear-gradient(135deg,#0d1b2d,#10243a);color:#dbeafe;line-height:1.75;margin-bottom:18px}.entry-decision-interpretation b{color:#f8fafc}
-.price-plan{box-sizing:border-box;border:1px solid #315272;border-radius:16px;padding:18px 19px 8px;background:linear-gradient(135deg,#0d1b2d,#10243a);margin-bottom:16px}.price-plan.highlighted{border:1.5px solid #38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,.3)}.price-plan-title{font-weight:900;color:#f8fafc;font-size:1.02rem;margin-bottom:2px}.price-plan-badge{display:inline-block;background:#38bdf8;color:#04202f;font-size:.68rem;font-weight:850;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}.price-plan-sub{color:#94a3b8;font-size:.8rem;margin-bottom:14px}.price-plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}.price-plan-cell{border:1px solid #29415e;border-radius:12px;background:#0a1728;padding:11px 13px;min-height:86px}.price-plan-cell .k{color:#94a3b8;font-size:.72rem;font-weight:850;letter-spacing:.04em}.price-plan-cell .v{font-size:1.14rem;font-weight:900;margin-top:6px;color:#f8fafc;line-height:1.3}.price-plan-cell .s{font-size:.76rem;color:#8292a8;margin-top:3px}.price-plan-note{color:#94a3b8;font-size:.8rem;line-height:1.6;margin:2px 0 12px}
-.sizing-flow{border:1px solid #29415e;border-radius:10px;background:#0a1728;padding:11px 15px;font-size:.88rem;color:#dbeafe;margin:4px 0 14px;line-height:1.6}.sizing-flow b{color:#f8fafc}
-.sector-tile{border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;min-height:74px}.sector-tile .name{font-size:.78rem;font-weight:800;color:#f8fafc;line-height:1.3}.sector-tile .chg{font-size:.92rem;font-weight:900;margin-top:6px}
-.fg-shell{box-sizing:border-box;border:1px solid #29415e;border-radius:15px;padding:18px;background:#0d1b2d;text-align:center}.fg-value{font-size:2.3rem;font-weight:900;margin:6px 0 2px}.fg-label{font-weight:850;font-size:1.05rem}.fg-scale{display:flex;justify-content:space-between;color:#8292a8;font-size:.72rem;margin-top:10px}
-.idx-card{box-sizing:border-box;border:1px solid #29415e;border-radius:14px;padding:15px 16px;background:#0d1b2d;min-height:196px}.idx-card .head{display:flex;justify-content:space-between;align-items:baseline}.idx-card .name{font-weight:850;color:#f8fafc}.idx-card .price{font-size:1.5rem;font-weight:900;color:#f8fafc;margin:6px 0 10px}.idx-ma-row{display:flex;justify-content:space-between;font-size:.74rem;color:#94a3b8;border-top:1px solid #1c3049;padding:5px 0}.idx-ma-row b{color:#e2e8f0}
-.dashboard-hero{border:1px solid #315272;border-radius:18px;padding:22px;background:linear-gradient(135deg,#0d1b2d,#10243a);margin:14px 0 20px}.dashboard-hero h2{margin:.25rem 0 .75rem}.dashboard-hero p{color:#dbeafe;line-height:1.75;margin:.38rem 0}.dashboard-mini{box-sizing:border-box;border:1px solid #29415e;border-radius:14px;padding:16px 17px;background:#0a1728;min-height:142px;height:100%;margin-bottom:16px}.dashboard-mini .label{font-size:.75rem;font-weight:850;color:#94a3b8;line-height:1.4}.dashboard-mini .value{font-size:1.38rem;font-weight:900;color:#f8fafc;margin:8px 0 5px;line-height:1.3}.quant-profile{border:1px solid #315272;border-radius:16px;padding:18px 20px;background:#0a1728;margin:10px 0 18px}.quant-profile h3{margin:.15rem 0 .6rem}.quant-link{border:1px solid #315272;border-radius:16px;padding:18px 20px;background:linear-gradient(135deg,#0d1b2d,#10243a);margin:10px 0 18px;line-height:1.75;color:#dbeafe}.quant-chart-box{box-sizing:border-box;border:1px solid #29415e;border-radius:14px;padding:16px 17px;background:#0a1728;min-height:186px;height:100%;margin-bottom:14px}.quant-chart-box .title{font-weight:900;color:#f8fafc;margin-bottom:8px}.cal-period-title{font-weight:900;color:#f8fafc;margin:16px 0 8px}.cal-period-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.cal-period{border:1px solid #20344d;border-radius:10px;background:#071522;padding:10px 11px;min-height:72px}.cal-period .k{font-size:.72rem;color:#94a3b8;font-weight:850}.cal-period .v{font-size:1.08rem;color:#f8fafc;font-weight:900;margin-top:5px}.cal-period-note{color:#8292a8;font-size:.78rem;line-height:1.55;margin:9px 0 13px}.cal-scope-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 14px}.cal-scope-card{box-sizing:border-box;border:1px solid #29415e;border-radius:12px;background:#0a1728;padding:13px 14px;min-height:110px}.cal-scope-card .k{color:#94a3b8;font-size:.74rem;font-weight:850;line-height:1.4}.cal-scope-card .v{color:#f8fafc;font-size:1.1rem;font-weight:900;margin-top:7px;line-height:1.35}.cal-scope-card .s{color:#8292a8;font-size:.76rem;line-height:1.45;margin-top:5px}.cal-flow{border:1px solid #315272;border-radius:14px;background:#071522;padding:14px 16px;line-height:1.75;color:#dbeafe;margin:12px 0 16px}.cal-flow b{color:#f8fafc}.cal-scope-table-note{color:#94a3b8;font-size:.8rem;line-height:1.6;margin:7px 0 12px}
+.v6-kicker{font-size:.72rem;font-weight:600;letter-spacing:.08em;color:#d4d4d4;margin-bottom:9px}
+.v6-value{font-size:2rem;font-weight:700;color:#fafafa;line-height:1.15;margin:4px 0 8px}.v6-sub{color:#a3a3a3;line-height:1.65;font-size:.88rem}
+.v6-pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#1f1f1f;color:#d4d4d4;font-weight:600;margin:3px 4px 3px 0}
+.decision{border:1px solid #2e2e2e;border-radius:10px;padding:22px;background:#141414;margin:15px 0 24px}
+.decision h2{margin:.2rem 0 .8rem}.decision p{color:#d4d4d4;line-height:1.78;margin:.42rem 0}
+.brief-card{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:21px;background:#141414;height:286px;min-height:286px;color:#d4d4d4;margin-bottom:22px;overflow:auto}
+.brief-card.wide{height:auto;min-height:180px}.brief-card h3{color:#fafafa;margin:.1rem 0 1rem;font-size:1.28rem}.brief-card p{line-height:1.78;margin:0;color:#d4d4d4}
+.status-green{color:#34d399}.status-teal{color:#2dd4bf}.status-blue{color:#60a5fa}.status-yellow{color:#fbbf24}.status-orange{color:#fb923c}.status-red{color:#fb7185}.status-muted{color:#a3a3a3}
+.zone{border-left:4px solid #d4d4d4;background:#141414;border-radius:10px;padding:13px;margin:7px 0}.zone.r{border-left-color:#fb7185}
+.explain{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:16px 18px;background:#111111;color:#d4d4d4;line-height:1.72;height:132px;min-height:132px;margin-bottom:18px}
+.indicator-row{border:1px solid #262626;border-left:3px solid #737373;border-radius:11px;padding:13px 15px;margin:9px 0;background:#141414;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.indicator-row.good{border-left-color:#10b981}.indicator-row.bad{border-left-color:#ef4444}.indicator-row small{display:block;color:#8a8a8a;margin-top:5px;line-height:1.55}.indicator-row strong{text-align:right;white-space:nowrap}
+.scenario{box-sizing:border-box;border-radius:10px;padding:17px;min-height:160px;height:100%}.scenario h4{margin:0 0 15px;font-size:1.1rem}.scenario p{margin:0;line-height:1.72}.up{background:#103c30;color:#6ee7b7}.mid{background:#1c1c1c;color:#d4d4d4}.down{background:#451d28;color:#fda4af}
+.pulse-shell{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:14px;background:#141414;min-height:174px;margin-bottom:10px}
+.pulse-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pulse-head b{color:#fafafa}.pulse-up{color:#34d399}.pulse-down{color:#fb7185}
+.cal-help{border:1px solid #2e2e2e;background:#141414;border-radius:10px;padding:15px 17px;line-height:1.72;color:#d4d4d4;margin:8px 0 15px}
+.cal-current{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:18px 19px;background:#141414;min-height:190px;height:auto;margin-bottom:14px}.cal-current .score{font-size:2rem;font-weight:700;line-height:1.1;margin:8px 0}.cal-current .state{font-weight:600;margin-bottom:8px}.cal-compare{border:1px solid #2e2e2e;border-radius:10px;padding:18px 20px;background:#141414;margin:12px 0 20px;line-height:1.72}.cal-strategy{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:19px 20px;background:#141414;min-height:470px;height:auto;margin-bottom:18px;overflow:visible}.cal-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.cal-stat{border:1px solid #222222;border-radius:11px;background:#111111;padding:10px 12px;min-height:88px}.cal-stat .k{color:#a3a3a3;font-size:.76rem;font-weight:800;line-height:1.35}.cal-stat .v{font-size:1.18rem;font-weight:700;margin-top:4px;color:#fafafa;line-height:1.25}.cal-tag{display:inline-block;border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:600;margin-left:6px}.cal-tag.ok{background:#123c32;color:#6ee7b7}.cal-tag.wait{background:#49371b;color:#fbbf24}.cal-tag.bad{background:#4a2028;color:#fda4af}.cal-style{border:1px solid #2e2e2e;border-radius:10px;padding:20px;background:#111111;margin:10px 0 20px}.cal-style h3{margin:.15rem 0 .65rem}.cal-section-note{color:#a3a3a3;line-height:1.7;margin:-5px 0 14px}
+.delta-card{box-sizing:border-box;border:1px solid #262626;border-radius:12px;padding:12px 14px;background:#141414;min-height:92px;margin:4px 0 14px}.delta-label{color:#a3a3a3;font-size:.78rem;font-weight:800;line-height:1.4}.delta-value{font-size:1.22rem;font-weight:700;margin-top:6px}.delta-change{font-size:.83rem;font-weight:800;margin-left:7px}
+.risk-summary{border:1px solid #262626;border-radius:12px;padding:13px 16px;background:#111111;margin:4px 0 10px;color:#d4d4d4;line-height:1.65}.consensus-summary{border:1px solid #2e2e2e;border-radius:10px;padding:18px 20px;background:#141414;margin:10px 0 16px;line-height:1.75;color:#d4d4d4}.consensus-meter{border:1px solid #262626;border-radius:10px;padding:14px 16px;background:#111111;min-height:104px}.consensus-meter .label{color:#a3a3a3;font-size:.8rem;font-weight:800}.consensus-meter .value{font-size:1.7rem;font-weight:700;margin-top:7px;color:#fafafa}
+.entry-decision-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 12px}.entry-decision-card{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:16px 17px;background:#111111;min-height:122px}.entry-decision-label{color:#a3a3a3;font-size:.76rem;font-weight:600;line-height:1.45}.entry-decision-value{font-size:1.34rem;font-weight:700;margin-top:9px;line-height:1.35}.entry-decision-interpretation{border:1px solid #2e2e2e;border-radius:10px;padding:17px 19px;background:#141414;color:#d4d4d4;line-height:1.75;margin-bottom:18px}.entry-decision-interpretation b{color:#fafafa}
+.price-plan{box-sizing:border-box;border:1px solid #2e2e2e;border-radius:10px;padding:18px 19px 8px;background:#141414;margin-bottom:16px}.price-plan.highlighted{border:1.5px solid #d4d4d4;box-shadow:0 0 0 1px rgba(255,255,255,.3)}.price-plan-title{font-weight:700;color:#fafafa;font-size:1.02rem;margin-bottom:2px}.price-plan-badge{display:inline-block;background:#d4d4d4;color:#0a0a0a;font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}.price-plan-sub{color:#a3a3a3;font-size:.8rem;margin-bottom:14px}.price-plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}.price-plan-cell{border:1px solid #262626;border-radius:12px;background:#111111;padding:11px 13px;min-height:86px}.price-plan-cell .k{color:#a3a3a3;font-size:.72rem;font-weight:600;letter-spacing:.04em}.price-plan-cell .v{font-size:1.14rem;font-weight:700;margin-top:6px;color:#fafafa;line-height:1.3}.price-plan-cell .s{font-size:.76rem;color:#8a8a8a;margin-top:3px}.price-plan-note{color:#a3a3a3;font-size:.8rem;line-height:1.6;margin:2px 0 12px}
+.sizing-flow{border:1px solid #262626;border-radius:10px;background:#111111;padding:11px 15px;font-size:.88rem;color:#d4d4d4;margin:4px 0 14px;line-height:1.6}.sizing-flow b{color:#fafafa}
+.sector-tile{border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;min-height:74px}.sector-tile .name{font-size:.78rem;font-weight:800;color:#fafafa;line-height:1.3}.sector-tile .chg{font-size:.92rem;font-weight:700;margin-top:6px}
+.fg-shell{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:18px;background:#141414;text-align:center}.fg-value{font-size:2.3rem;font-weight:700;margin:6px 0 2px}.fg-label{font-weight:600;font-size:1.05rem}.fg-scale{display:flex;justify-content:space-between;color:#8a8a8a;font-size:.72rem;margin-top:10px}
+.idx-card{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:15px 16px;background:#141414;min-height:196px}.idx-card .head{display:flex;justify-content:space-between;align-items:baseline}.idx-card .name{font-weight:600;color:#fafafa}.idx-card .price{font-size:1.5rem;font-weight:700;color:#fafafa;margin:6px 0 10px}.idx-ma-row{display:flex;justify-content:space-between;font-size:.74rem;color:#a3a3a3;border-top:1px solid #222222;padding:5px 0}.idx-ma-row b{color:#e5e5e5}
+.dashboard-hero{border:1px solid #2e2e2e;border-radius:10px;padding:22px;background:#141414;margin:14px 0 20px}.dashboard-hero h2{margin:.25rem 0 .75rem}.dashboard-hero p{color:#d4d4d4;line-height:1.75;margin:.38rem 0}.dashboard-mini{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:16px 17px;background:#111111;min-height:142px;height:100%;margin-bottom:16px}.dashboard-mini .label{font-size:.75rem;font-weight:600;color:#a3a3a3;line-height:1.4}.dashboard-mini .value{font-size:1.38rem;font-weight:700;color:#fafafa;margin:8px 0 5px;line-height:1.3}.quant-profile{border:1px solid #2e2e2e;border-radius:10px;padding:18px 20px;background:#111111;margin:10px 0 18px}.quant-profile h3{margin:.15rem 0 .6rem}.quant-link{border:1px solid #2e2e2e;border-radius:10px;padding:18px 20px;background:#141414;margin:10px 0 18px;line-height:1.75;color:#d4d4d4}.quant-chart-box{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:16px 17px;background:#111111;min-height:186px;height:100%;margin-bottom:14px}.quant-chart-box .title{font-weight:700;color:#fafafa;margin-bottom:8px}.cal-period-title{font-weight:700;color:#fafafa;margin:16px 0 8px}.cal-period-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.cal-period{border:1px solid #222222;border-radius:10px;background:#0f0f0f;padding:10px 11px;min-height:72px}.cal-period .k{font-size:.72rem;color:#a3a3a3;font-weight:600}.cal-period .v{font-size:1.08rem;color:#fafafa;font-weight:700;margin-top:5px}.cal-period-note{color:#8a8a8a;font-size:.78rem;line-height:1.55;margin:9px 0 13px}.cal-scope-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 14px}.cal-scope-card{box-sizing:border-box;border:1px solid #262626;border-radius:12px;background:#111111;padding:13px 14px;min-height:110px}.cal-scope-card .k{color:#a3a3a3;font-size:.74rem;font-weight:600;line-height:1.4}.cal-scope-card .v{color:#fafafa;font-size:1.1rem;font-weight:700;margin-top:7px;line-height:1.35}.cal-scope-card .s{color:#8a8a8a;font-size:.76rem;line-height:1.45;margin-top:5px}.cal-flow{border:1px solid #2e2e2e;border-radius:10px;background:#0f0f0f;padding:14px 16px;line-height:1.75;color:#d4d4d4;margin:12px 0 16px}.cal-flow b{color:#fafafa}.cal-scope-table-note{color:#a3a3a3;font-size:.8rem;line-height:1.6;margin:7px 0 12px}
+[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] p{color:#0a0a0a!important;font-weight:600}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]){background:#141414;border:1px solid #262626}
+[data-testid="stAlertContentInfo"],[data-testid="stAlertContentInfo"] p{color:#d4d4d4}
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap');
+:root{--bg:#0b0b0d;--panel:#121214;--line:#24282f;--line-hi:#2f3a44;--cyan:#22e3f2;--cyan-dim:#0b3a40;--magenta:#e33ea7;--text:#e6e6e6;--muted:#8b93a1;--mono:'JetBrains Mono','Source Sans Pro','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.stApp{background:var(--bg)}
+.v6-brand{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:6px 0 14px;margin-bottom:14px}
+.v6-brand .logo{font-family:var(--mono);font-weight:700;letter-spacing:.32em;color:var(--cyan);font-size:1.35rem}
+.v6-brand .meta{display:flex;gap:8px;flex-wrap:wrap}
+.v6-brand .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 10px}
+.v6-brand .tag b{color:var(--text)}.v6-brand .tag.alt{border-color:var(--magenta);color:var(--magenta)}
+.v6-brand .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#34d399;margin-right:7px;vertical-align:middle}
+.v6-kicker,.price-plan-cell .k,.cal-stat .k,.cal-period .k,.cal-scope-card .k,.dashboard-mini .label,.entry-decision-label,.delta-label,.consensus-meter .label{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--cyan)!important;font-size:.7rem!important}
+.v6-card,.brief-card,.idx-card,.dashboard-mini,.pulse-shell,.fg-shell,.cal-current,.cal-strategy,.delta-card,.entry-decision-card,.quant-chart-box,.explain,.decision,.dashboard-hero,.consensus-summary,.price-plan,.quant-profile,.quant-link,.cal-compare,.cal-style,.cal-help,.cal-flow,.entry-decision-interpretation,.risk-summary,.consensus-meter,.indicator-row,.sizing-flow,.cal-scope-card,.price-plan-cell,.cal-stat,.cal-period,.zone{border-radius:2px!important;border-color:var(--line)!important;background:var(--panel)!important;position:relative}
+.v6-card::before,.brief-card::before,.idx-card::before,.dashboard-mini::before,.decision::before,.dashboard-hero::before,.price-plan::before,.fg-shell::before,.cal-current::before,.cal-strategy::before,.pulse-shell::before{content:"";position:absolute;left:-1px;top:-1px;width:12px;height:12px;border-left:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+.v6-value,.cal-current .score,.consensus-meter .value,.fg-value,.idx-card .price{font-family:var(--mono);color:var(--cyan)!important;letter-spacing:-.01em}
+.v6-pill,.cal-tag,.price-plan-badge{border-radius:2px!important;font-family:var(--mono);font-size:.74rem;background:transparent!important;border:1px solid var(--line-hi)}
+.v6-pill{color:var(--text)!important}.price-plan-badge{color:var(--cyan)!important;border-color:var(--cyan)}
+.price-plan.highlighted{border-color:var(--cyan)!important;box-shadow:none}
+.stMainBlockContainer h1,.stMainBlockContainer h2{font-family:var(--mono);letter-spacing:.02em;font-weight:700}
+.stMainBlockContainer h2{font-size:1.25rem;border-left:2px solid var(--cyan);padding-left:12px!important;text-transform:none}
+.stMainBlockContainer h3{font-size:1.05rem;font-weight:650}
+[data-testid="stMetric"]{border:1px solid var(--line);background:var(--panel);padding:14px 16px}
+[data-testid="stMetricLabel"] p{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
+[data-testid="stMetricValue"]{font-family:var(--mono);color:var(--cyan)}
+[data-testid="stBaseButton-primary"]{border-radius:2px;border:none}
+[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] p{color:#04191b!important;font-weight:700;font-family:var(--mono);letter-spacing:.04em}
+[data-testid="stBaseButton-secondary"]{border-radius:2px;border-color:var(--line-hi)}
+[data-testid="stBaseButton-secondary"] p{font-family:var(--mono);font-size:.82rem}
+[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,[data-baseweb="select"]>div{border-radius:2px!important}
+[data-testid="stExpander"] details{border-radius:2px;border-color:var(--line)}
+[data-testid="stExpander"] summary p{font-family:var(--mono);font-size:.82rem;letter-spacing:.04em}
+[data-testid="stAlertContainer"]{border-radius:2px}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]){background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--cyan)}
+[data-testid="stAlertContentInfo"],[data-testid="stAlertContentInfo"] p{color:#cfd6dc}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]){background:#1a1410;border:1px solid #3a2a14;border-left:2px solid #f5b342}
+div[role="radiogroup"]:has(>label:nth-of-type(6)){gap:0!important;flex-wrap:wrap}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label{border:1px solid var(--line);margin:0 6px 6px 0!important;padding:7px 14px;background:var(--panel)}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label div:has(>[data-testid="stMarkdownContainer"])>div:first-child{display:none}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label p{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label[data-selected="true"]{background:var(--cyan);border-color:var(--cyan)}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label[data-selected="true"] p{color:#04191b;font-weight:700}
+[data-testid="stTabs"] button p{font-family:var(--mono);font-size:.8rem}
+[data-testid="stDataFrame"]{border-color:var(--line)!important;border-radius:2px!important}
 [data-testid="stMetricValue"]{font-size:clamp(1.4rem,2.5vw,2.1rem)}
-[data-testid="stDataFrame"]{border:1px solid #29415e;border-radius:10px;overflow:hidden}
+[data-testid="stDataFrame"]{border:1px solid #262626;border-radius:10px;overflow:hidden}
 div[data-testid="stHorizontalBlock"]{gap:1.15rem;align-items:stretch}
 div[data-testid="stHorizontalBlock"]>div[data-testid="stColumn"]{min-height:100%}
 [data-testid="stDataFrame"]{margin-bottom:16px}
@@ -230,7 +274,7 @@ def pct(value: float | None, digits: int = 2) -> str:
 
 
 def score_color(value: float) -> str:
-    return "#22c55e" if value >= 80 else "#34d399" if value >= 65 else "#94a3b8" if value >= 50 else "#fb923c" if value >= 35 else "#fb7185"
+    return "#22c55e" if value >= 80 else "#34d399" if value >= 65 else "#a3a3a3" if value >= 50 else "#fb923c" if value >= 35 else "#fb7185"
 
 
 def grade_ko(value: float) -> str:
@@ -472,13 +516,13 @@ MOMENTUM_FACTOR_KO = {
 def _multiline_card_label(label: str) -> str:
     if "(" in label and ")" in label:
         ko, rest = label.split("(", 1)
-        return f"{ko.strip()}<br><span style='color:#94a3b8'>({rest}</span>"
+        return f"{ko.strip()}<br><span style='color:#a3a3a3'>({rest}</span>"
     return label
 
 
 def score_card(label: str, value: float | None, subtitle: str = "", compact: bool = False, summary: bool = False):
     if value is None:
-        shown, color, state = "N/A", "#94a3b8", "데이터 부족"
+        shown, color, state = "N/A", "#a3a3a3", "데이터 부족"
     else:
         shown, color, state = f"{value:.1f}", score_color(value), grade_ko(value)
     cls = "v6-card compact" if compact else "v6-card summary" if summary else "v6-card"
@@ -774,18 +818,18 @@ def _render_trajectory_summary(plot: pd.DataFrame, columns: list[str]) -> None:
         return
     cols = st.columns(len(valid_cols))
     for slot, key_name in zip(cols, valid_cols):
-        display, color, _ = SERIES_STYLE.get(key_name, (key_name, "#cbd5e1", "top center"))
+        display, color, _ = SERIES_STYLE.get(key_name, (key_name, "#d4d4d4", "top center"))
         current, delta = _five_day_delta(plot[key_name])
         if current is None:
-            current_text, delta_text, delta_color = "N/A", "5D N/A", "#94a3b8"
+            current_text, delta_text, delta_color = "N/A", "5D N/A", "#a3a3a3"
         else:
             current_text = f"{current:.1f}"
             if delta is None:
-                delta_text, delta_color = "5D N/A", "#94a3b8"
+                delta_text, delta_color = "5D N/A", "#a3a3a3"
             else:
                 arrow = "▲" if delta > 0.05 else "▼" if delta < -0.05 else "—"
                 delta_text = f"{arrow} {delta:+.1f} / 5D"
-                delta_color = "#34d399" if delta > .05 else "#fb7185" if delta < -.05 else "#94a3b8"
+                delta_color = "#34d399" if delta > .05 else "#fb7185" if delta < -.05 else "#a3a3a3"
         with slot:
             st.markdown(
                 f"<div class='delta-card'><div class='delta-label'>{display}</div>"
@@ -841,7 +885,7 @@ def trajectory_chart(frame: pd.DataFrame, columns: list[str], key: str, title: s
     for col in columns:
         if col not in plot:
             continue
-        display, color, _ = SERIES_STYLE.get(col, (col, "#cbd5e1", "top center"))
+        display, color, _ = SERIES_STYLE.get(col, (col, "#d4d4d4", "top center"))
         values = pd.to_numeric(plot[col], errors="coerce")
         series_values[col] = values
         fig.add_trace(go.Scatter(
@@ -850,7 +894,7 @@ def trajectory_chart(frame: pd.DataFrame, columns: list[str], key: str, title: s
             mode="lines+markers",
             name=display,
             line=dict(width=2.7, color=color, shape="spline"),
-            marker=dict(size=8, color=color, line=dict(width=1.3, color="#07111f")),
+            marker=dict(size=8, color=color, line=dict(width=1.3, color="#0a0a0a")),
             cliponaxis=False,
             customdata=ticktext,
             hovertemplate=f"{display}<br>%{{customdata}} · %{{y:.1f}}점<extra></extra>",
@@ -863,12 +907,12 @@ def trajectory_chart(frame: pd.DataFrame, columns: list[str], key: str, title: s
         values_now = {name: float(values.iloc[i]) for name, values in series_values.items() if i < len(values) and np.isfinite(values.iloc[i])}
         shifts = _annotation_shifts(values_now)
         for series_name, value in values_now.items():
-            display, color, _ = SERIES_STYLE.get(series_name, (series_name, "#cbd5e1", "top center"))
+            display, color, _ = SERIES_STYLE.get(series_name, (series_name, "#d4d4d4", "top center"))
             fig.add_annotation(
                 x=i, y=value, text=f"{value:.0f}", showarrow=False,
                 yshift=shifts.get(series_name, 12),
                 font=dict(color=color, size=11),
-                bgcolor="rgba(7,17,31,.82)",
+                bgcolor="rgba(10,10,10,.85)",
                 borderpad=1.5,
             )
 
@@ -876,13 +920,13 @@ def trajectory_chart(frame: pd.DataFrame, columns: list[str], key: str, title: s
         height=350,
         margin=dict(l=22, r=28, t=36, b=46),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="#0a1728",
-        font=dict(color="#cbd5e1"),
+        plot_bgcolor="#111111",
+        font=dict(color="#d4d4d4"),
         legend=dict(orientation="h", y=1.12),
-        yaxis=dict(range=[-4, 108], gridcolor="rgba(148,163,184,.22)", fixedrange=True, zeroline=False),
+        yaxis=dict(range=[-4, 108], gridcolor="rgba(163,163,163,.22)", fixedrange=True, zeroline=False),
         xaxis=dict(
             showgrid=True,
-            gridcolor="rgba(148,163,184,.14)",
+            gridcolor="rgba(163,163,163,.14)",
             gridwidth=1,
             fixedrange=True,
             tickmode="array",
@@ -1119,10 +1163,10 @@ def render_entry_engine(a: dict):
     mom_cls = entry_status_class(setups.momentum)
     st.markdown(
         f"<div class='entry-decision-grid'>"
-        f"<div class='entry-decision-card'><div class='entry-decision-label'>눌림목 진입<br><span style='color:#64748b'>(Pullback Entry)</span></div><div class='entry-decision-value' style='color:{score_color(setups.pullback.score)}'>{setups.pullback.score:.1f}</div><div class='{pull_cls}' style='font-weight:850'>{setup_status_ko(setups.pullback)}</div></div>"
-        f"<div class='entry-decision-card'><div class='entry-decision-label'>모멘텀 진입<br><span style='color:#64748b'>(Momentum Entry)</span></div><div class='entry-decision-value' style='color:{score_color(setups.momentum.score)}'>{setups.momentum.score:.1f}</div><div class='{mom_cls}' style='font-weight:850'>{setup_status_ko(setups.momentum)}</div></div>"
-        f"<div class='entry-decision-card'><div class='entry-decision-label'>우선 방식<br><span style='color:#64748b'>(Preferred Approach)</span></div><div class='entry-decision-value'>{view['approach']}</div></div>"
-        f"<div class='entry-decision-card'><div class='entry-decision-label'>현재 진입 상태<br><span style='color:#64748b'>(Entry Readiness)</span></div><div class='entry-decision-value {view['class']}'>{view['state']}</div></div>"
+        f"<div class='entry-decision-card'><div class='entry-decision-label'>눌림목 진입<br><span style='color:#737373'>(Pullback Entry)</span></div><div class='entry-decision-value' style='color:{score_color(setups.pullback.score)}'>{setups.pullback.score:.1f}</div><div class='{pull_cls}' style='font-weight:850'>{setup_status_ko(setups.pullback)}</div></div>"
+        f"<div class='entry-decision-card'><div class='entry-decision-label'>모멘텀 진입<br><span style='color:#737373'>(Momentum Entry)</span></div><div class='entry-decision-value' style='color:{score_color(setups.momentum.score)}'>{setups.momentum.score:.1f}</div><div class='{mom_cls}' style='font-weight:850'>{setup_status_ko(setups.momentum)}</div></div>"
+        f"<div class='entry-decision-card'><div class='entry-decision-label'>우선 방식<br><span style='color:#737373'>(Preferred Approach)</span></div><div class='entry-decision-value'>{view['approach']}</div></div>"
+        f"<div class='entry-decision-card'><div class='entry-decision-label'>현재 진입 상태<br><span style='color:#737373'>(Entry Readiness)</span></div><div class='entry-decision-value {view['class']}'>{view['state']}</div></div>"
         f"</div><div class='entry-decision-interpretation'><b>해석</b><br>{view['interpretation']}</div>",
         unsafe_allow_html=True,
     )
@@ -1222,11 +1266,11 @@ def render_consensus(a: dict):
     for col, (ko, en, score, state, note) in zip(lens_cols, lens_items):
         with col:
             if score is None:
-                shown, color = state, "#94a3b8"
+                shown, color = state, "#a3a3a3"
             else:
                 shown, color = f"{score:.1f}", score_color(float(score))
             st.markdown(
-                f"<div class='v6-card consensus-lens'><div class='v6-kicker'>{ko}<br><span style='color:#64748b'>{en}</span></div>"
+                f"<div class='v6-card consensus-lens'><div class='v6-kicker'>{ko}<br><span style='color:#737373'>{en}</span></div>"
                 f"<div class='v6-value' style='color:{color}'>{shown}</div>"
                 f"<div style='font-weight:850;color:{color};line-height:1.35'>{state}</div>"
                 f"<div class='v6-sub' style='margin-top:8px'>{note}</div></div>",
@@ -1291,7 +1335,7 @@ def render_sr_and_chart(a: dict):
         fig.add_hline(y=value,line_dash="dot",line_color=color,annotation_text=name_)
     for z in zones.supports[:3]: fig.add_hrect(y0=z.low,y1=z.high,fillcolor="rgba(56,189,248,.08)",line_width=0)
     for z in zones.resistances[:3]: fig.add_hrect(y0=z.low,y1=z.high,fillcolor="rgba(251,113,133,.08)",line_width=0)
-    fig.update_layout(height=550,xaxis_rangeslider_visible=False,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="#0a1728",font=dict(color="#cbd5e1"),xaxis=dict(gridcolor="#20344d"),yaxis=dict(gridcolor="#20344d"))
+    fig.update_layout(height=550,xaxis_rangeslider_visible=False,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="#111111",font=dict(color="#d4d4d4"),xaxis=dict(gridcolor="#222222"),yaxis=dict(gridcolor="#222222"))
     st.plotly_chart(fig,width="stretch")
 
 
@@ -1632,16 +1676,16 @@ def render_analysis(a: dict, symbol: str):
 def render_quant_chart(a: dict):
     q=a["quant"]; d=a["frame"].tail(130); idx=d.index; chart=q["chart"]
     fig=make_subplots(rows=2,cols=1,shared_xaxes=True,row_heights=[.72,.28],vertical_spacing=.04,specs=[[{}],[{"secondary_y":True}]])
-    fig.add_trace(go.Scatter(x=idx,y=d.Close,line=dict(color="#f8fafc",width=2.5),name="Close"),row=1,col=1)
+    fig.add_trace(go.Scatter(x=idx,y=d.Close,line=dict(color="#fafafa",width=2.5),name="Close"),row=1,col=1)
     for srs,n,c,ds in [(chart["ema20"],"EMA20","#3b82f6",None),(chart["ema50"],"EMA50","#f59e0b",None),(chart["ema200"],"EMA200","#a855f7","dash")]:
         fig.add_trace(go.Scatter(x=idx,y=srs.reindex(idx),line=dict(color=c,width=1.6,dash=ds),name=n),row=1,col=1)
-    fig.add_trace(go.Scatter(x=idx,y=chart["bb_upper"].reindex(idx),line=dict(color="#64748b",width=1,dash="dot"),name="BB Upper"),row=1,col=1)
-    fig.add_trace(go.Scatter(x=idx,y=chart["bb_lower"].reindex(idx),line=dict(color="#64748b",width=1,dash="dot"),fill="tonexty",fillcolor="rgba(100,116,139,.08)",name="BB Lower"),row=1,col=1)
+    fig.add_trace(go.Scatter(x=idx,y=chart["bb_upper"].reindex(idx),line=dict(color="#737373",width=1,dash="dot"),name="BB Upper"),row=1,col=1)
+    fig.add_trace(go.Scatter(x=idx,y=chart["bb_lower"].reindex(idx),line=dict(color="#737373",width=1,dash="dot"),fill="tonexty",fillcolor="rgba(115,115,115,.08)",name="BB Lower"),row=1,col=1)
     colors=np.where(d.Close>=d.Open,"#38bdf8","#fb7185")
     fig.add_trace(go.Bar(x=idx,y=d.Volume,marker_color=colors,name="Volume"),row=2,col=1)
     fig.add_trace(go.Scatter(x=idx,y=chart["obv"].reindex(idx),line=dict(color="#f59e0b",width=1.5),name="OBV"),row=2,col=1,secondary_y=True)
-    fig.update_layout(height=590,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="#0a1728",font=dict(color="#cbd5e1"),legend=dict(orientation="h"),margin=dict(l=30,r=25,t=55,b=25))
-    fig.update_xaxes(gridcolor="#20344d"); fig.update_yaxes(gridcolor="#20344d")
+    fig.update_layout(height=590,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="#111111",font=dict(color="#d4d4d4"),legend=dict(orientation="h"),margin=dict(l=30,r=25,t=55,b=25))
+    fig.update_xaxes(gridcolor="#222222"); fig.update_yaxes(gridcolor="#222222")
     st.plotly_chart(fig,width="stretch")
 
 
@@ -1675,8 +1719,8 @@ def render_can_slim(a: dict):
         ))
         fig.update_layout(
             polar=dict(
-                bgcolor="rgba(0,0,0,0)", radialaxis=dict(range=[0, 100], showticklabels=True, tickfont=dict(size=9, color="#64748b"), gridcolor="#233245"),
-                angularaxis=dict(tickfont=dict(size=11, color="#e2e8f0"), gridcolor="#233245"),
+                bgcolor="rgba(0,0,0,0)", radialaxis=dict(range=[0, 100], showticklabels=True, tickfont=dict(size=9, color="#737373"), gridcolor="#2a2a2a"),
+                angularaxis=dict(tickfont=dict(size=11, color="#e5e5e5"), gridcolor="#2a2a2a"),
             ),
             showlegend=False, margin=dict(l=40, r=40, t=30, b=30), height=360, paper_bgcolor="rgba(0,0,0,0)",
         )
@@ -1869,7 +1913,7 @@ def pulse_card(name: str, ticker: str, key: str):
             unsafe_allow_html=True,
         )
         fig=go.Figure(go.Scatter(x=x,y=y,mode="lines",line=dict(width=2.2,color=color),fill="tozeroy"))
-        fig.add_hline(y=0,line_width=1,line_color="#64748b")
+        fig.add_hline(y=0,line_width=1,line_color="#737373")
         fig.update_layout(height=74,margin=dict(l=2,r=2,t=2,b=0),showlegend=False,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",xaxis_visible=False,yaxis_visible=False)
         st.plotly_chart(fig,width="stretch",config={"displayModeBar":False},key=key)
     except Exception:
@@ -1893,7 +1937,7 @@ def regime_history(symbol: str, sector: str, count: int = 10) -> pd.DataFrame:
 
 
 HEATMAP_LEGEND = (
-    "<div style='display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:8px 0 2px;font-size:.8rem;color:#94a3b8'>"
+    "<div style='display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:8px 0 2px;font-size:.8rem;color:#a3a3a3'>"
     "<span><span style='display:inline-block;width:11px;height:11px;background:#0f6b4a;border-radius:3px;margin-right:5px;vertical-align:-1px'></span>상승 (진할수록 큰 폭)</span>"
     "<span><span style='display:inline-block;width:11px;height:11px;background:#7f1d3a;border-radius:3px;margin-right:5px;vertical-align:-1px'></span>하락 (진할수록 큰 폭)</span>"
     "<span>· 타일 크기 = 등락폭 크기 (변동이 클수록 타일이 커짐)</span></div>"
@@ -1919,7 +1963,7 @@ def index_card(name: str, ticker: str, key: str, is_kr: bool):
                 marrow = "▲" if dist >= 0 else "▼"
                 rows_html += f"<div class='idx-ma-row'><span>MA{p}</span><b style='color:{mcolor}'>{_money_cur(ma_val, is_kr)} {marrow}{abs(dist):.1f}%</b></div>"
             else:
-                rows_html += f"<div class='idx-ma-row'><span>MA{p}</span><span style='color:#5b6b82'>데이터 부족</span></div>"
+                rows_html += f"<div class='idx-ma-row'><span>MA{p}</span><span style='color:#6b6b6b'>데이터 부족</span></div>"
         st.markdown(
             f"<div class='idx-card'><div class='head'><span class='name'>{name}</span>"
             f"<span style='color:{color};font-weight:850'>{arrow} {abs(change):.2f}%</span></div>"
@@ -1983,8 +2027,8 @@ def render_treemap(names: list[str], tickers: list[str], key: str, height: int =
             labels=[f"{n}<br>{ch:+.2f}%" for n, ch in zip(names, changes)],
             parents=[""] * len(names),
             values=sizes,
-            marker=dict(colors=changes, colorscale=[[0, "#7f1d3a"], [0.5, "#16232f"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1, color="#07111f")),
-            textinfo="label", textfont=dict(size=13, color="#f8fafc"),
+            marker=dict(colors=changes, colorscale=[[0, "#7f1d3a"], [0.5, "#1a1a1a"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1, color="#0a0a0a")),
+            textinfo="label", textfont=dict(size=13, color="#fafafa"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=height, paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=key)
@@ -2024,8 +2068,8 @@ def render_grouped_treemap(groups: dict[str, list[str]], key: str, height: int =
     try:
         fig = go.Figure(go.Treemap(
             ids=ids, labels=labels, parents=parents, values=values,
-            marker=dict(colors=colors, colorscale=[[0, "#7f1d3a"], [0.5, "#16232f"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1.5, color="#07111f")),
-            textinfo="label", textfont=dict(size=12, color="#f8fafc"),
+            marker=dict(colors=colors, colorscale=[[0, "#7f1d3a"], [0.5, "#1a1a1a"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1.5, color="#0a0a0a")),
+            textinfo="label", textfont=dict(size=12, color="#fafafa"),
             pathbar=dict(visible=False), tiling=dict(packing="squarify"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=height, paper_bgcolor="rgba(0,0,0,0)")
@@ -2132,8 +2176,8 @@ def render_nasdaq100_marketcap_map():
             labels=[f"{s}<br>{c:+.2f}%" for s, c in zip(df.Symbol, df.Change)],
             parents=[""] * len(df),
             values=df.MarketCap.clip(lower=0.01) ** 0.5,
-            marker=dict(colors=df.Change, colorscale=[[0, "#7f1d3a"], [0.5, "#16232f"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1, color="#07111f")),
-            textinfo="label", textfont=dict(size=11, color="#f8fafc"),
+            marker=dict(colors=df.Change, colorscale=[[0, "#7f1d3a"], [0.5, "#1a1a1a"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1, color="#0a0a0a")),
+            textinfo="label", textfont=dict(size=11, color="#fafafa"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=560, paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="nasdaq100_marketcap_map")
@@ -2199,8 +2243,8 @@ def render_nasdaq100_sector_map():
     try:
         fig = go.Figure(go.Treemap(
             ids=ids, labels=labels, parents=parents, values=values,
-            marker=dict(colors=colors, colorscale=[[0, "#7f1d3a"], [0.5, "#16232f"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1.5, color="#07111f")),
-            textinfo="label", textfont=dict(size=11, color="#f8fafc"),
+            marker=dict(colors=colors, colorscale=[[0, "#7f1d3a"], [0.5, "#1a1a1a"], [1, "#0f6b4a"]], cmid=0, showscale=False, line=dict(width=1.5, color="#0a0a0a")),
+            textinfo="label", textfont=dict(size=11, color="#fafafa"),
             pathbar=dict(visible=False), tiling=dict(packing="squarify"),
         ))
         fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), height=560, paper_bgcolor="rgba(0,0,0,0)")
@@ -2222,9 +2266,9 @@ def render_fear_greed(market) -> None:
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=score,
-        number={"font": {"color": "#f8fafc", "size": 38}},
+        number={"font": {"color": "#fafafa", "size": 38}},
         gauge={
-            "axis": {"range": [0, 100], "tickcolor": "#64748b", "tickfont": {"color": "#94a3b8"}},
+            "axis": {"range": [0, 100], "tickcolor": "#737373", "tickfont": {"color": "#a3a3a3"}},
             "bar": {"color": color, "thickness": .28},
             "bgcolor": "rgba(0,0,0,0)",
             "borderwidth": 0,
@@ -2235,7 +2279,7 @@ def render_fear_greed(market) -> None:
             ],
         },
     ))
-    fig.update_layout(height=230, margin=dict(l=24, r=24, t=25, b=10), paper_bgcolor="rgba(0,0,0,0)", font={"color": "#e2e8f0"})
+    fig.update_layout(height=230, margin=dict(l=24, r=24, t=25, b=10), paper_bgcolor="rgba(0,0,0,0)", font={"color": "#e5e5e5"})
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="fear_greed_gauge")
     st.markdown(f"<div style='text-align:center;font-weight:900;font-size:1.05rem;color:{color};margin-top:-10px'>{label}</div>", unsafe_allow_html=True)
     st.caption("CNN Fear & Greed Index와 동일한 지표는 아니며, V6 Market Regime 점수(추세·변동성·신용·달러 흐름)를 0~100 공포-탐욕 척도로 재해석한 자체 산출값입니다.")
@@ -2260,13 +2304,13 @@ def render_macro_risk_chart(is_us: bool):
     if plotted == 0:
         st.info("매크로 리스크 차트 데이터를 일시적으로 불러오지 못했습니다.")
         return
-    fig.add_hline(y=100, line_width=1, line_dash="dot", line_color="#64748b")
+    fig.add_hline(y=100, line_width=1, line_dash="dot", line_color="#737373")
     fig.update_layout(
         height=340, margin=dict(l=10, r=10, t=10, b=10),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(color="#cbd5e1")),
-        xaxis=dict(gridcolor="#1c3049", tickfont=dict(color="#94a3b8")),
-        yaxis=dict(gridcolor="#1c3049", tickfont=dict(color="#94a3b8"), title="시작일=100"),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(color="#d4d4d4")),
+        xaxis=dict(gridcolor="#222222", tickfont=dict(color="#a3a3a3")),
+        yaxis=dict(gridcolor="#222222", tickfont=dict(color="#a3a3a3"), title="시작일=100"),
     )
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=f"macro_risk_chart_{'us' if is_us else 'kr'}")
 
@@ -2884,7 +2928,7 @@ def render_calibration(a: dict, symbol: str):
             }
             st.markdown(
                 f"<div class='cal-strategy'><div class='v6-kicker'>{title}</div>"
-                f"<div style='font-weight:900;color:#f8fafc'>{tone}</div>"
+                f"<div style='font-weight:900;color:#fafafa'>{tone}</div>"
                 f"<div class='cal-stat-grid'>"
                 f"<div class='cal-stat'><div class='k'>20D 검증 사례</div><div class='v'>{n}회</div></div>"
                 f"<div class='cal-stat'><div class='k'>20일 후 상승 사례</div><div class='v'>{hit_text}</div></div>"
@@ -3037,8 +3081,7 @@ def render_calibration(a: dict, symbol: str):
 
 
 # -------------------- App shell --------------------
-st.title("Stock Analyzer by Kijungnam")
-st.caption("v6_A_0.3 · MULTI-LENS SETUP & DECISION SYSTEM · Trade Lab Plus")
+st.markdown("""<div class='v6-brand'><div class='logo'>STOCK ANALYZER</div><div class='meta'><span class='tag alt'>BY KIJUNGNAM</span><span class='tag'><span class='dot'></span>VERSION <b>v6_A_0.3</b></span><span class='tag'>MULTI-LENS · TRADE LAB PLUS</span></div></div>""", unsafe_allow_html=True)
 st.info("이 앱은 개인 학습·분석용 참고 도구이며 투자 권유가 아닙니다. 점수·진입가·손절가·수량은 과거 데이터와 가정에 기반한 계산 결과이고 미래 수익을 보장하지 않습니다. 투자 판단과 그 결과의 책임은 본인에게 있습니다.", icon="⚠️")
 
 with st.expander("🔥 V6 종목 스캐너 · 시장 전체 후보 찾기", expanded=False):
