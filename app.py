@@ -175,7 +175,7 @@ MARKET_COMPONENT_KO = {
 st.markdown("""
 <style>
 .stApp{background:#0a0a0a}
-.block-container{padding-top:1.1rem;max-width:1480px;padding-bottom:4rem}
+.block-container{padding-top:3.2rem;max-width:1480px;padding-bottom:4rem}
 h1,h2,h3{letter-spacing:-.025em}
 .v6-section{height:1px;margin:46px 0 20px}
 .v6-card{box-sizing:border-box;border:1px solid #262626;border-radius:10px;padding:19px;background:#141414;height:100%;min-height:176px;margin-bottom:18px}
@@ -209,6 +209,47 @@ h1,h2,h3{letter-spacing:-.025em}
 [data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] p{color:#0a0a0a!important;font-weight:600}
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]){background:#141414;border:1px solid #262626}
 [data-testid="stAlertContentInfo"],[data-testid="stAlertContentInfo"] p{color:#d4d4d4}
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap');
+:root{--bg:#0b0b0d;--panel:#121214;--line:#24282f;--line-hi:#2f3a44;--cyan:#22e3f2;--cyan-dim:#0b3a40;--magenta:#e33ea7;--text:#e6e6e6;--muted:#8b93a1;--mono:'JetBrains Mono','Source Sans Pro','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.stApp{background:var(--bg)}
+.v6-brand{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:6px 0 14px;margin-bottom:14px}
+.v6-brand .logo{font-family:var(--mono);font-weight:700;letter-spacing:.32em;color:var(--cyan);font-size:1.35rem}
+.v6-brand .meta{display:flex;gap:8px;flex-wrap:wrap}
+.v6-brand .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 10px}
+.v6-brand .tag b{color:var(--text)}.v6-brand .tag.alt{border-color:var(--magenta);color:var(--magenta)}
+.v6-brand .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#34d399;margin-right:7px;vertical-align:middle}
+.v6-kicker,.price-plan-cell .k,.cal-stat .k,.cal-period .k,.cal-scope-card .k,.dashboard-mini .label,.entry-decision-label,.delta-label,.consensus-meter .label{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--cyan)!important;font-size:.7rem!important}
+.v6-card,.brief-card,.idx-card,.dashboard-mini,.pulse-shell,.fg-shell,.cal-current,.cal-strategy,.delta-card,.entry-decision-card,.quant-chart-box,.explain,.decision,.dashboard-hero,.consensus-summary,.price-plan,.quant-profile,.quant-link,.cal-compare,.cal-style,.cal-help,.cal-flow,.entry-decision-interpretation,.risk-summary,.consensus-meter,.indicator-row,.sizing-flow,.cal-scope-card,.price-plan-cell,.cal-stat,.cal-period,.zone{border-radius:2px!important;border-color:var(--line)!important;background:var(--panel)!important;position:relative}
+.v6-card::before,.brief-card::before,.idx-card::before,.dashboard-mini::before,.decision::before,.dashboard-hero::before,.price-plan::before,.fg-shell::before,.cal-current::before,.cal-strategy::before,.pulse-shell::before{content:"";position:absolute;left:-1px;top:-1px;width:12px;height:12px;border-left:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+.v6-value,.cal-current .score,.consensus-meter .value,.fg-value,.idx-card .price{font-family:var(--mono);color:var(--cyan)!important;letter-spacing:-.01em}
+.v6-pill,.cal-tag,.price-plan-badge{border-radius:2px!important;font-family:var(--mono);font-size:.74rem;background:transparent!important;border:1px solid var(--line-hi)}
+.v6-pill{color:var(--text)!important}.price-plan-badge{color:var(--cyan)!important;border-color:var(--cyan)}
+.price-plan.highlighted{border-color:var(--cyan)!important;box-shadow:none}
+.stMainBlockContainer h1,.stMainBlockContainer h2{font-family:var(--mono);letter-spacing:.02em;font-weight:700}
+.stMainBlockContainer h2{font-size:1.25rem;border-left:2px solid var(--cyan);padding-left:12px!important;text-transform:none}
+.stMainBlockContainer h3{font-size:1.05rem;font-weight:650}
+[data-testid="stMetric"]{border:1px solid var(--line);background:var(--panel);padding:14px 16px}
+[data-testid="stMetricLabel"] p{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
+[data-testid="stMetricValue"]{font-family:var(--mono);color:var(--cyan)}
+[data-testid="stBaseButton-primary"]{border-radius:2px;border:none}
+[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] p{color:#04191b!important;font-weight:700;font-family:var(--mono);letter-spacing:.04em}
+[data-testid="stBaseButton-secondary"]{border-radius:2px;border-color:var(--line-hi)}
+[data-testid="stBaseButton-secondary"] p{font-family:var(--mono);font-size:.82rem}
+[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,[data-baseweb="select"]>div{border-radius:2px!important}
+[data-testid="stExpander"] details{border-radius:2px;border-color:var(--line)}
+[data-testid="stExpander"] summary p{font-family:var(--mono);font-size:.82rem;letter-spacing:.04em}
+[data-testid="stAlertContainer"]{border-radius:2px}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]){background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--cyan)}
+[data-testid="stAlertContentInfo"],[data-testid="stAlertContentInfo"] p{color:#cfd6dc}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]){background:#1a1410;border:1px solid #3a2a14;border-left:2px solid #f5b342}
+div[role="radiogroup"]:has(>label:nth-of-type(6)){gap:0!important;flex-wrap:wrap}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label{border:1px solid var(--line);margin:0 6px 6px 0!important;padding:7px 14px;background:var(--panel)}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label div:has(>[data-testid="stMarkdownContainer"])>div:first-child{display:none}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label p{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label[data-selected="true"]{background:var(--cyan);border-color:var(--cyan)}
+div[role="radiogroup"]:has(>label:nth-of-type(6))>label[data-selected="true"] p{color:#04191b;font-weight:700}
+[data-testid="stTabs"] button p{font-family:var(--mono);font-size:.8rem}
+[data-testid="stDataFrame"]{border-color:var(--line)!important;border-radius:2px!important}
 [data-testid="stMetricValue"]{font-size:clamp(1.4rem,2.5vw,2.1rem)}
 [data-testid="stDataFrame"]{border:1px solid #262626;border-radius:10px;overflow:hidden}
 div[data-testid="stHorizontalBlock"]{gap:1.15rem;align-items:stretch}
@@ -3040,8 +3081,7 @@ def render_calibration(a: dict, symbol: str):
 
 
 # -------------------- App shell --------------------
-st.title("Stock Analyzer by Kijungnam")
-st.caption("v6_A_0.3 · MULTI-LENS SETUP & DECISION SYSTEM · Trade Lab Plus")
+st.markdown("""<div class='v6-brand'><div class='logo'>STOCK ANALYZER</div><div class='meta'><span class='tag alt'>BY KIJUNGNAM</span><span class='tag'><span class='dot'></span>VERSION <b>v6_A_0.3</b></span><span class='tag'>MULTI-LENS · TRADE LAB PLUS</span></div></div>""", unsafe_allow_html=True)
 st.info("이 앱은 개인 학습·분석용 참고 도구이며 투자 권유가 아닙니다. 점수·진입가·손절가·수량은 과거 데이터와 가정에 기반한 계산 결과이고 미래 수익을 보장하지 않습니다. 투자 판단과 그 결과의 책임은 본인에게 있습니다.", icon="⚠️")
 
 with st.expander("🔥 V6 종목 스캐너 · 시장 전체 후보 찾기", expanded=False):
