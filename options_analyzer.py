@@ -166,7 +166,7 @@ def bias_style(bias: str) -> tuple[str, str]:
         "Neutral": ("🟡", "#fbbf24"),
         "Mild Bearish": ("🔴", "#fb7185"),
         "Bearish": ("🔴", "#ef4444"),
-    }.get(bias, ("⚪", "#94a3b8"))
+    }.get(bias, ("⚪", "#a3a3a3"))
 
 
 def option_entry_readiness(summary: OptionSummary, calls: pd.DataFrame, puts: pd.DataFrame, spot: float, expiry: str) -> OptionEntry:
@@ -270,7 +270,7 @@ def _oi_chart(calls: pd.DataFrame, puts: pd.DataFrame, spot: float) -> go.Figure
     fig = go.Figure()
     fig.add_bar(x=c.get("strike", []), y=c.get("openInterest", []), name="Call OI", marker_color="#38bdf8")
     fig.add_bar(x=p.get("strike", []), y=p.get("openInterest", []), name="Put OI", marker_color="#fb7185")
-    fig.add_vline(x=spot, line_dash="dot", line_color="#f8fafc", annotation_text="현재가")
+    fig.add_vline(x=spot, line_dash="dot", line_color="#fafafa", annotation_text="현재가")
     fig.update_layout(barmode="group", height=390, margin=dict(l=10, r=10, t=35, b=10), xaxis_title="Strike", yaxis_title="Open Interest",
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", legend_orientation="h")
     return fig
@@ -299,7 +299,7 @@ def render_options(symbol: str, spot: float, money, support=None, resistance=Non
     st.subheader("Options Market Summary")
     bias = option_bias(summary)
     bias_icon, bias_color = bias_style(bias)
-    st.markdown(f"<div style='border:1px solid {bias_color};border-left:5px solid {bias_color};border-radius:14px;padding:14px 16px;background:#0d1b2d;margin-bottom:12px'><div style='color:#94a3b8;font-size:.78rem;font-weight:800;letter-spacing:.1em'>OPTION MARKET BIAS</div><div style='color:{bias_color};font-size:1.45rem;font-weight:850;margin-top:5px'>{bias_icon} {bias}</div></div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='border:1px solid {bias_color};border-left:5px solid {bias_color};border-radius:14px;padding:14px 16px;background:#141414;margin-bottom:12px'><div style='color:#a3a3a3;font-size:.78rem;font-weight:800;letter-spacing:.1em'>OPTION MARKET BIAS</div><div style='color:{bias_color};font-size:1.45rem;font-weight:850;margin-top:5px'>{bias_icon} {bias}</div></div>", unsafe_allow_html=True)
     cols = st.columns(4)
     cols[0].metric("Option Bias", f"{bias_icon} {bias}")
     cols[1].metric("ATM Implied Volatility", _fmt_iv(summary.atm_iv))
