@@ -18,6 +18,11 @@ sizing.text_input(key="acct_Test_TEST").set_value("nan").run()
 verify(sizing)
 assert any("올바르게" in x.value for x in sizing.info)
 sizing.text_input(key="acct_Test_TEST").set_value("10,000").run()
+# Defaults are realistic (non-zero) costs and gap; zero them to check the cap logic alone.
+assert sizing.number_input(key="sizing_bf_Test_TEST").value > 0
+assert sizing.number_input(key="sizing_gap_Test_TEST").value > 0
+for name in ("bf", "sf", "tax", "slip", "gap"):
+    sizing.number_input(key=f"sizing_{name}_Test_TEST").set_value(0.0).run()
 sizing.number_input(key="sizing_cash_Test_TEST").set_value(299.0).run()
 verify(sizing)
 assert any(m.label == "참고 수량" and m.value == "2주" for m in sizing.metric)

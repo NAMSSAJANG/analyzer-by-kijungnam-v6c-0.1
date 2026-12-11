@@ -27,6 +27,8 @@ from risk_engine import build_risk_snapshot
 from scanner_engine import FALLBACK_KOSPI, scan_market, top_views
 from scoring_utils import percentile_score
 from setup_engine import build_setups
+from market_defaults import (UNKNOWN_EARNINGS_RISK, apply_krx_ticks_to_snapshot,
+                             default_costs_pct, default_gap_pct)
 from sr_engine import build_zones
 from technical_engine import build_technical_snapshot
 st.set_page_config(page_title="Stock Analyzer v6_A_0.3", page_icon="📈", layout="wide")
@@ -438,7 +440,7 @@ def risk_state_ko(value: str) -> str:
     text = str(value)
     replacements = {
         "Event Risk": "이벤트 위험", "Earnings Soon": "실적 임박", "Upcoming": "실적 예정",
-        "Unknown / Normal": "일정 불명 · 정상", "Normal": "정상", "Low": "낮음",
+        "Unknown / Normal": "일정 불명 · 정상", "Unknown · Check Date": "일정 불명 · 확인 필요", "Normal": "정상", "Low": "낮음",
         "Elevated": "높음", "High": "높음", "Extreme": "매우 높음",
         "Thin": "낮음", "Weak": "매우 낮음", "Moderate": "보통",
     }
@@ -704,9 +706,11 @@ def build_full_analysis(symbol: str):
         option_put_wall=option_view.put_wall if option_view else None,
         option_call_wall=option_view.call_wall if option_view else None,
     )
-    risk = build_risk_snapshot(tech, market, earnings_days(symbol))
+    risk = build_risk_snapshot(tech, market, earnings_days(symbol), unknown_earnings_risk=UNKNOWN_EARNINGS_RISK)
     now = float(frame.Close.iloc[-1])
     setups = build_setups(now, tech, market, zones, risk)
+    if region == "KR":
+        setups = apply_krx_ticks_to_snapshot(setups)
     opportunity = build_opportunity(company, tech, market)
     consensus = build_consensus_v2(company, tech, setups, market, option_label, option_view.data_quality if option_view else None)
     quant = build_quant_snapshot(frame, company, tech, market, zones.supports, zones.resistances)
@@ -990,7 +994,7 @@ def render_price_plan(setup, title: str, is_kr: bool, highlighted: bool = False)
     )
 
 
-def render_position_sizing(setup, symbol: str, risk, title: str):
+def render_position_sizing(setup, symbol: str, risk, title: str, atr_pct: float | None = None):
     """계좌 규모 · 손실 허용 비율을 입력받아, 위 가격 계획(진입가/손절가)을 기준으로
     참고용 매수 수량을 계산합니다. 매수 여부나 정확한 수량을 결정해주는 기능이 아니라,
     '이 손절가 기준으로 얼마나 사는 게 리스크 관리상 합리적인가'를 계산해 보여주는 보조 도구입니다."""
@@ -1030,14 +1034,22 @@ def render_position_sizing(setup, symbol: str, risk, title: str):
         c = st.columns(2)
         available_cash = c[0].number_input("신규 진입 가능 현금", min_value=0.0, value=account_size, key=f"sizing_cash_{setup.name}_{symbol}")
         max_weight = c[1].number_input("이번 진입 최대 투입 비중 (%)", 0.0, 100.0, 100.0, 5.0, key=f"sizing_weight_{setup.name}_{symbol}")
-        c = st.columns(4)
-        buy_fee = c[0].number_input("매수 수수료 (%)", 0.0, 10.0, 0.0, .01, key=f"sizing_bf_{setup.name}_{symbol}")
-        sell_fee = c[1].number_input("매도 수수료·거래세 (%)", 0.0, 20.0, 0.0, .01, key=f"sizing_sf_{setup.name}_{symbol}")
-        slip = c[2].number_input("불리한 체결 오차 (%)", 0.0, 10.0, 0.0, .01, key=f"sizing_slip_{setup.name}_{symbol}")
-        gap = c[3].number_input("손절가보다 추가 하락 (%)", 0.0, 99.0, 0.0, .5, key=f"sizing_gap_{setup.name}_{symbol}")
+        dc = default_costs_pct(symbol)
+        dgap = default_gap_pct(atr_pct)
+        c = st.columns(5)
+        buy_fee = c[0].number_input("매수 수수료 (%)", 0.0, 10.0, dc["buy_fee"], .01, key=f"sizing_bf_{setup.name}_{symbol}")
+        sell_fee = c[1].number_input("매도 수수료 (%)", 0.0, 10.0, dc["sell_fee"], .01, key=f"sizing_sf_{setup.name}_{symbol}")
+        sell_tax = c[2].number_input("매도 거래세 (%)", 0.0, 10.0, dc["sell_tax"], .01, key=f"sizing_tax_{setup.name}_{symbol}")
+        slip = c[3].number_input("불리한 체결 오차 (%)", 0.0, 10.0, dc["slippage"], .01, key=f"sizing_slip_{setup.name}_{symbol}")
+        gap = c[4].number_input("손절가보다 추가 하락 (%)", 0.0, 99.0, dgap, .1, key=f"sizing_gap_{setup.name}_{symbol}")
+        st.caption(
+            f"비용·갭 기본값은 {'한국(2026년 거래세 0.20% 포함)' if is_kr else '미국(국내 증권사 온라인 수수료 수준)'} 기준이고, "
+            f"손절 갭은 {'ATR의 절반' if atr_pct else '기본 1%'}로 잡았습니다. 증권사마다 다르니 실제 조건으로 바꿔 넣으세요."
+        )
         try:
             sized = position_size(account_size, available_cash, setup.entry_price, setup.stop_loss,
-                setup.target1, risk_pct_input, max_weight, Costs(dec(buy_fee) / 100, dec(sell_fee) / 100, 0, dec(slip) / 100),
+                setup.target1, risk_pct_input, max_weight,
+                Costs(dec(buy_fee) / 100, dec(sell_fee) / 100, dec(sell_tax) / 100, dec(slip) / 100),
                 risk.position_size_multiplier, gap)
         except ValueError as exc:
             st.info(str(exc))
@@ -1124,7 +1136,7 @@ def render_entry_engine(a: dict):
             setup_title = "눌림목 진입 상세 (Pullback Entry)" if setup.name == "Pullback" else "모멘텀 진입 상세 (Momentum Entry)"
             st.markdown(f"<div class='v6-kicker' style='margin:8px 0 10px'>{icon} {setup_title}</div>", unsafe_allow_html=True)
             render_price_plan(setup, "눌림목 진입" if setup.name == "Pullback" else "모멘텀 진입", is_kr, highlighted=hl)
-            render_position_sizing(setup, a["symbol"], a["risk"], "눌림목 진입" if setup.name == "Pullback" else "모멘텀 진입")
+            render_position_sizing(setup, a["symbol"], a["risk"], "눌림목 진입" if setup.name == "Pullback" else "모멘텀 진입", a["tech"].atr_pct)
             factor_map = PULLBACK_FACTOR_KO if setup.name == "Pullback" else MOMENTUM_FACTOR_KO
             rows = [{"요소": factor_map.get(k, k), "점수": round(v,1), "해석": (f"{market_label_ko(a['market'].label)} {a['market'].score:.1f}" if k=="Market" else setup.details[k])} for k,v in setup.factors.items()]
             st.dataframe(
@@ -1512,10 +1524,10 @@ def render_decision_dashboard(a: dict, symbol: str):
     pc1, pc2 = st.columns(2)
     with pc1:
         render_price_plan(setups.pullback, "눌림목 진입", is_kr, highlighted=pull_highlight)
-        render_position_sizing(setups.pullback, a["symbol"], risk, "눌림목 진입")
+        render_position_sizing(setups.pullback, a["symbol"], risk, "눌림목 진입", a["tech"].atr_pct)
     with pc2:
         render_price_plan(setups.momentum, "모멘텀 진입", is_kr, highlighted=mom_highlight)
-        render_position_sizing(setups.momentum, a["symbol"], risk, "모멘텀 진입")
+        render_position_sizing(setups.momentum, a["symbol"], risk, "모멘텀 진입", a["tech"].atr_pct)
 
     st.subheader("현재 · 변화 · 과거 검증")
     t1,t2,t3=st.columns(3)
@@ -3027,6 +3039,7 @@ def render_calibration(a: dict, symbol: str):
 # -------------------- App shell --------------------
 st.title("Stock Analyzer by Kijungnam")
 st.caption("v6_A_0.3 · MULTI-LENS SETUP & DECISION SYSTEM · Trade Lab Plus")
+st.info("이 앱은 개인 학습·분석용 참고 도구이며 투자 권유가 아닙니다. 점수·진입가·손절가·수량은 과거 데이터와 가정에 기반한 계산 결과이고 미래 수익을 보장하지 않습니다. 투자 판단과 그 결과의 책임은 본인에게 있습니다.", icon="⚠️")
 
 with st.expander("🔥 V6 종목 스캐너 · 시장 전체 후보 찾기", expanded=False):
     render_scanner_section()

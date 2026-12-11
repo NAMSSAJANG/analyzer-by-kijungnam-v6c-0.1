@@ -18,7 +18,7 @@ at.number_input(key="ex_days").set_value(3).run()
 at.button(key="ex_run").click().run()
 verify(at)
 assert any("순수익률(%)" in d.value for d in at.dataframe)
-at.number_input(key="ex_buy").set_value(.1).run()
+at.number_input(key="ex_buy_US").set_value(.1).run()
 verify(at)
 assert not at.dataframe
 assert any("바뀌었습니다" in i.value for i in at.info)
